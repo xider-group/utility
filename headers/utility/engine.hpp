@@ -276,6 +276,20 @@ namespace utility
 		 * keyboard.
 		 */
 		virtual bool isTextInputAvailable(void) const;
+
+		/**
+		 * @brief Get the height of the surface occluded by the on-screen
+		 * keyboard.
+		 *
+		 * Implementations should return the current occluded height in surface
+		 * pixels, 0 when the keyboard is hidden or unsupported. The default
+		 * returns 0. utility::event::KeyboardInsetEvent remains the source of
+		 * truth; this is a convenience query for code that runs before the
+		 * first event arrives.
+		 *
+		 * @return Occluded height in surface pixels.
+		 */
+		virtual float getKeyboardInset(void) const;
 	};
 
 	/**

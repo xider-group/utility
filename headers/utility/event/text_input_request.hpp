@@ -24,6 +24,8 @@
 
 #include <string>
 
+#include "utility/math/rect.hpp"
+
 namespace utility::event
 {
 
@@ -57,6 +59,8 @@ namespace utility::event
 		int _selectionStart { 0 };	   ///< Selection start, in bytes.
 		int _selectionLength { 0 };	   ///< Selection length, in bytes.
 		InputType _inputType { InputType::Text };	 ///< Keyboard hint.
+		math::RectF _caretRect {};	  ///< Caret rect in surface pixels; zero
+									  ///< size means unknown.
 
 		public:
 		/**
@@ -122,6 +126,25 @@ namespace utility::event
 		 * @return The keyboard layout hint.
 		 */
 		InputType getInputType(void) const noexcept;
+
+		/**
+		 * @brief Set the caret rectangle in surface pixels.
+		 *
+		 * The rectangle uses surface pixels with the origin at the top-left,
+		 * the same space as utility::event::PointerEvent::SurfacePosition. A
+		 * zero-size rectangle (width <= 0 or height <= 0) means the caret
+		 * position is unknown.
+		 *
+		 * @param caretRect Caret rectangle in surface pixels.
+		 * @return Reference to this request for method chaining.
+		 */
+		TextInputRequest &setCaretRect(const math::RectF &caretRect) noexcept;
+
+		/**
+		 * @brief Get the caret rectangle in surface pixels.
+		 * @return Caret rectangle; zero size when the position is unknown.
+		 */
+		math::RectF getCaretRect(void) const noexcept;
 	};
 
 }	 // namespace utility::event

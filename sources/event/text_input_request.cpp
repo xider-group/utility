@@ -76,4 +76,16 @@ namespace utility::event
 		return _inputType;
 	}
 
+	TextInputRequest &
+		TextInputRequest::setCaretRect(const math::RectF &caretRect) noexcept
+	{
+		_caretRect = caretRect;
+		return *this;
+	}
+
+	math::RectF TextInputRequest::getCaretRect(void) const noexcept
+	{
+		return _caretRect;
+	}
+
 }	 // namespace utility::event

@@ -59,8 +59,9 @@ external synchronization. Specifically:
 Vectors, matrices, quaternions, and scalar helpers backed by GLM.
 
 - Types: `Vector`, `Matrix`, `Quaternion`, `Aabb` (3D axis-aligned bounding
-  box, with `AabbF`/`AabbD` aliases), and free functions for perspective,
-  look-at, rotation, and integer/trigonometric helpers.
+  box, with `AabbF`/`AabbD` aliases), `RectF` (2D axis-aligned rectangle), and
+  free functions for perspective, look-at, rotation, and
+  integer/trigonometric helpers.
 - Invariants: square matrices default to a documented construction; component
   counts are fixed at compile time and validated at construction.
 - Use: construct with braced lists of exactly the required number of
@@ -99,10 +100,11 @@ Rendering-friendly data types.
 Event models for input and XR interactions.
 
 - Types: `Event`, `MouseMotionEvent`, `MouseButtonEvent`, `PointerEvent`,
-  keyboard and text input events, `TextInputRequest` (the soft-keyboard
-  snapshot passed to `Engine::requestTextInput()`), and XR hand events.
-  `PointerEvent` carries a stable pointer id, phase, device kind, surface
-  position, pressure and timestamp.
+  keyboard and text input events, `KeyboardInsetEvent` (occluded keyboard
+  height in surface pixels), `TextInputRequest` (the soft-keyboard snapshot
+  passed to `Engine::requestTextInput()`, including the caret rectangle), and
+  XR hand events. `PointerEvent` carries a stable pointer id, phase, device
+  kind, surface position, pressure and timestamp.
 - The pointer model, coordinate space and platform obligations are described
   in [ARCHITECTURE.md](ARCHITECTURE.md#input-model).
 - Each concrete event exposes a `Factory` that produces either a base `Event`
