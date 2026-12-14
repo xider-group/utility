@@ -22,6 +22,8 @@
 
 #pragma once
 
+#include "utility/math/rect.hpp"
+
 namespace utility::graphic
 {
 
@@ -32,32 +34,6 @@ namespace utility::graphic
 	 * top-left corner of the render target. Engines are expected to clamp the
 	 * rectangle to their render target extent.
 	 */
-	struct ScissorRect {
-		float x { 0.0f };		  ///< Rectangle origin along X, in pixels.
-		float y { 0.0f };		  ///< Rectangle origin along Y, in pixels.
-		float width { 0.0f };	  ///< Rectangle width, in pixels.
-		float height { 0.0f };	  ///< Rectangle height, in pixels.
-
-		/**
-		 * @brief Equality operator.
-		 * @param other The other rectangle to compare with.
-		 * @return True when both rectangles have identical components.
-		 */
-		bool operator==(const ScissorRect &other) const
-		{
-			return x == other.x && y == other.y && width == other.width
-				&& height == other.height;
-		}
-
-		/**
-		 * @brief Inequality operator.
-		 * @param other The other rectangle to compare with.
-		 * @return True when the rectangles differ.
-		 */
-		bool operator!=(const ScissorRect &other) const
-		{
-			return !(*this == other);
-		}
-	};
+	using ScissorRect = utility::math::RectF;
 
 }	 // namespace utility::graphic
