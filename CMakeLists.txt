@@ -66,9 +66,14 @@ if(NOT BUILD_DOCS_ONLY)
 
     set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
-    # Ensure FreeType is configured without HarfBuzz.
+    # Keep FreeType's optional system dependencies out of the exported static
+    # target; FreeType's internal zlib still handles gzip-compressed fonts.
     set(FT_DISABLE_HARFBUZZ ON CACHE BOOL "Disable HarfBuzz in FreeType" FORCE)
     set(FT_REQUIRE_HARFBUZZ OFF CACHE BOOL "Do not require HarfBuzz in FreeType" FORCE)
+    set(FT_DISABLE_ZLIB ON CACHE BOOL "Disable system zlib in FreeType" FORCE)
+    set(FT_DISABLE_BZIP2 ON CACHE BOOL "Disable BZip2 in FreeType" FORCE)
+    set(FT_DISABLE_PNG ON CACHE BOOL "Disable PNG in FreeType" FORCE)
+    set(FT_DISABLE_BROTLI ON CACHE BOOL "Disable Brotli in FreeType" FORCE)
 
     FetchContent_Declare(
         freetype
@@ -234,6 +239,13 @@ if(NOT BUILD_DOCS_ONLY)
     install(DIRECTORY ${HEADERS_DIR}/
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
         FILES_MATCHING PATTERN "*.hpp"
+    )
+
+    # glm headers are included by utility's public headers, but GLM_BUILD_INSTALL
+    # is off when glm is vendored.
+    install(DIRECTORY ${glm_SOURCE_DIR}/glm
+        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+        PATTERN "CMakeLists.txt" EXCLUDE
     )
 
     install(EXPORT ${PROJECT_NAME}Targets
