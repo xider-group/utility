@@ -24,6 +24,7 @@ set(UTILITY_SOURCES
     sources/event/hand_thumb_stick_event.cpp
     sources/event/hand_trigger_event.cpp
     sources/event/keyboard_event.cpp
+    sources/event/keyboard_inset_event.cpp
     sources/event/mouse_button_event.cpp
     sources/event/mouse_motion_event.cpp
     sources/event/mouse_wheel_event.cpp

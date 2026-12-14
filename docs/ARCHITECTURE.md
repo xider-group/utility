@@ -64,13 +64,22 @@ the soft-keyboard requests:
   the host to show its on-screen keyboard for the focused field. The request
   carries the current UTF-8 text, the selection as byte offsets into that text,
   and a preferred layout (`TextInputRequest::InputType::Text`, `Number` or
-  `Multiline`). Hosts clamp selections that do not fit the text.
+  `Multiline`). Hosts clamp selections that do not fit the text. It also
+  carries the caret rectangle (`TextInputRequest::setCaretRect()`) in surface
+  pixels with the origin at the top-left; a zero-size rectangle means the
+  caret position is unknown. Fields should refresh the request when focus,
+  selection or scroll moves the caret.
 - `Engine::cancelTextInput()` asks the host to hide the keyboard. Call it when
   the field loses focus or when the scene that owns it is torn down.
 - `Engine::isTextInputAvailable()` reports whether the host can show an
   on-screen keyboard at all.
+- `Engine::getKeyboardInset()` returns the current height of the surface
+  occluded by the keyboard in surface pixels, or `0` when the keyboard is
+  hidden or unsupported. It is a convenience query for code that runs before
+  the first event arrives; `utility::event::KeyboardInsetEvent` remains the
+  source of truth.
 
-All three are virtual with a default no-op and a `false` result, so engines
+All four are virtual with a default no-op, `false` or `0` result, so engines
 without soft-keyboard support remain valid. A field must not assume that a
 keyboard is shown, and a request is only a snapshot: the field keeps owning
 its text and selection state.
@@ -81,6 +90,12 @@ Text does not flow back through these methods. Committed text is delivered as
 therefore stays editable on hosts where `isTextInputAvailable()` is `false`,
 and a host that mirrors on-screen input through those events must not let the
 field re-request the keyboard on every keystroke.
+
+A host publishes `utility::event::KeyboardInsetEvent` from
+`Engine::pollEvents()` whenever the keyboard appears, resizes or hides. Its
+inset is the occluded height in surface pixels (`0` when hidden), so UI and
+layout systems can shrink the usable area to `surfaceHeight - inset` inside
+their normal frame loop.
 
 ## Layer Ownership
 
