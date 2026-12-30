@@ -3,6 +3,16 @@
 Utility is a shared foundation layer. Its namespaces are grouped by concern so
 the rest of the workspace can reuse them without pulling in higher-level code.
 
+## Engine Interface Contract
+
+`utility::Engine` is the single integration point between a UI consumer and a
+host engine implementation. Its normative contract (v3, interface version 1.0)
+is specified in [ENGINE_CONTRACT.md](ENGINE_CONTRACT.md); the migration notes
+for interface 1.0 are in [ENGINE_MIGRATION_1_0.md](ENGINE_MIGRATION_1_0.md).
+The reusable conformance suite and reference test double live under
+`headers/utility/testing/` (`utility::testing::EngineContract` and
+`utility::testing::RecordingEngine`).
+
 ## Module Layout
 
 ```mermaid
@@ -82,7 +92,9 @@ the soft-keyboard requests:
 All four are virtual with a default no-op, `false` or `0` result, so engines
 without soft-keyboard support remain valid. A field must not assume that a
 keyboard is shown, and a request is only a snapshot: the field keeps owning
-its text and selection state.
+its text and selection state. The caret rectangle and keyboard-inset reporting
+are the additive minor extension described in
+[ENGINE_CONTRACT.md](ENGINE_CONTRACT.md#9-text-input-m8).
 
 Text does not flow back through these methods. Committed text is delivered as
 `utility::event::TextInputEvent` and incremental IME/dead-key state as
@@ -95,7 +107,12 @@ A host publishes `utility::event::KeyboardInsetEvent` from
 `Engine::pollEvents()` whenever the keyboard appears, resizes or hides. Its
 inset is the occluded height in surface pixels (`0` when hidden), so UI and
 layout systems can shrink the usable area to `surfaceHeight - inset` inside
-their normal frame loop.
+their normal frame loop. `KeyboardInsetEvent` is the source of truth;
+`Engine::getKeyboardInset()` (default `0`) is a convenience query for code that
+needs the current value before the first event arrives. The caret rectangle in
+`TextInputRequest` uses the same top-left, y-down surface-pixel space as
+`PointerEvent::SurfacePosition` and `ScissorRect`; a zero-size rectangle means
+the position is unknown.
 
 ## Layer Ownership
 

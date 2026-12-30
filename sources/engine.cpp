@@ -54,6 +54,23 @@ namespace utility
 		return 0.0f;
 	}
 
+	Engine::ViewportSize Engine::getViewportSize(void) const
+	{
+		return getView().getViewportSize();
+	}
+
+	std::optional<EngineError> Engine::getLastError(void) const
+	{
+		return _lastError;
+	}
+
+	void Engine::setLastError(EngineError error)
+	{
+		if (!_lastError.has_value()) {
+			_lastError = error;
+		}
+	}
+
 	void Engine::setScissor(const utility::graphic::ScissorRect &rect)
 	{
 		_scissor = rect;

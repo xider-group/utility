@@ -243,6 +243,13 @@ namespace utility::graphic
 
 	graphic::SizeF Text::getTextDimensions(void) const
 	{
+		if (!_font) {
+			getLogger().warning()
+				<< "Text has no font; cannot measure content '" << _content
+				<< "'";
+			return graphic::SizeF({ 0.0, 0.0 });
+		}
+
 		const Layout layout				= getLayout();
 		const graphic::SizeF dimensions = layout.bounds;
 
@@ -279,6 +286,13 @@ namespace utility::graphic
 	{
 		_meshes.front() = std::make_shared<Mesh>(std::vector<VertexF> {},
 												 std::vector<uint32_t> {});
+
+		if (!_font) {
+			getLogger().warning()
+				<< "Text has no font; skipping glyph mesh generation for '"
+				<< _content << "'";
+			return;
+		}
 
 		// Glyph quads are built in local (object) space: the pose position and
 		// orientation are applied later through the model matrix, so they are

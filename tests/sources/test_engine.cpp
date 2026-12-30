@@ -23,85 +23,108 @@
 #include "test_engine.hpp"
 
 #include <memory>
+#include <optional>
 
 #include "utility/engine.hpp"
 #include "utility/event/text_input_request.hpp"
 #include "utility/graphic/scissor.hpp"
+#include "utility/math/vector.hpp"
+#include "utility/testing/recording_engine.hpp"
 
 namespace tests::utility
 {
 	namespace
 	{
 		/**
-		 * @brief Minimal concrete engine used to exercise the base class.
+		 * @brief Exposes the protected base error setter for direct tests.
 		 */
-		class StubEngine: public ::utility::Engine
+		class ExposedEngine: public ::utility::testing::RecordingEngine
 		{
 			public:
-			void clear(void) override
-			{
-			}
+			using ::utility::Engine::setLastError;
+			using ::utility::testing::RecordingEngine::RecordingEngine;
+		};
 
-			void present(void) override
-			{
-			}
+		/**
+		 * @brief Engine overriding getScissor() to check virtual dispatch.
+		 */
+		class ScissorOverrideEngine: public ::utility::testing::RecordingEngine
+		{
+			private:
+			::utility::graphic::ScissorRect _overrideRect { 9.0f, 8.0f, 7.0f,
+															6.0f };
 
-			::utility::graphic::SizeF
-				measureText(const ::utility::graphic::Text &) const override
+			public:
+			std::optional<::utility::graphic::ScissorRect>
+				getScissor(void) const override
 			{
-				return { 0.0f, 0.0f };
-			}
-
-			size_t createObject(
-				std::shared_ptr<::utility::graphic::Renderable>) override
-			{
-				return 0;
-			}
-
-			bool updateObject(std::shared_ptr<::utility::graphic::Renderable>,
-							  size_t) override
-			{
-				return false;
-			}
-
-			bool removeObject(std::shared_ptr<::utility::graphic::Renderable>,
-							  size_t) override
-			{
-				return false;
-			}
-
-			::utility::graphic::ViewF getView(void) const override
-			{
-				return ::utility::graphic::ViewF();
-			}
-
-			void pollEvents(void) override
-			{
-			}
-
-			void update(void) override
-			{
+				return _overrideRect;
 			}
 		};
 	}	 // namespace
 
+	TEST_F(TestEngine, VersionConstantsMatchContract)
+	{
+		EXPECT_EQ(::utility::Engine::kEngineInterfaceMajor, 1u);
+		EXPECT_EQ(::utility::Engine::kEngineInterfaceMinor, 0u);
+		EXPECT_EQ(::utility::Engine::kEngineInterfaceVersion, 0x00010000u);
+		EXPECT_EQ(::utility::Engine::kEngineInterfaceVersion,
+				  (::utility::Engine::kEngineInterfaceMajor << 16)
+					  | ::utility::Engine::kEngineInterfaceMinor);
+	}
+
+	TEST_F(TestEngine, EngineErrorValuesAndFatalClassification)
+	{
+		EXPECT_EQ(
+			static_cast<std::uint32_t>(::utility::EngineError::RuntimeError),
+			1u);
+		EXPECT_EQ(
+			static_cast<std::uint32_t>(::utility::EngineError::DeviceLost), 2u);
+		EXPECT_EQ(
+			static_cast<std::uint32_t>(::utility::EngineError::RuntimeLost),
+			3u);
+		EXPECT_EQ(
+			static_cast<std::uint32_t>(::utility::EngineError::OutOfMemory),
+			4u);
+		EXPECT_TRUE(::utility::isFatal(::utility::EngineError::RuntimeError));
+		EXPECT_TRUE(::utility::isFatal(::utility::EngineError::DeviceLost));
+		EXPECT_TRUE(::utility::isFatal(::utility::EngineError::RuntimeLost));
+		EXPECT_TRUE(::utility::isFatal(::utility::EngineError::OutOfMemory));
+	}
+
 	TEST_F(TestEngine, DefaultDeltaTimeIsZero)
 	{
-		StubEngine engine;
+		::utility::testing::RecordingEngine engine;
 
 		EXPECT_FLOAT_EQ(engine.getDeltaTime(), 0.0f);
 	}
 
+	TEST_F(TestEngine, DefaultViewportSizeDerivesFromView)
+	{
+		::utility::testing::RecordingEngine engine;
+
+		const ::utility::math::Vector2F initial { 0.0f, 0.0f };
+		EXPECT_EQ(engine.getViewportSize(), initial);
+
+		::utility::graphic::ViewF view = engine.getView();
+		view.setViewportSize({ 800.0f, 600.0f });
+		engine.setTestView(view);
+
+		const ::utility::math::Vector2F resized { 800.0f, 600.0f };
+		EXPECT_EQ(engine.getViewportSize(), resized);
+		EXPECT_EQ(engine.getViewportSize(), engine.getView().getViewportSize());
+	}
+
 	TEST_F(TestEngine, ScissorDefaultsToNullopt)
 	{
-		StubEngine engine;
+		::utility::testing::RecordingEngine engine;
 
 		EXPECT_FALSE(engine.getScissor().has_value());
 	}
 
 	TEST_F(TestEngine, SetScissorStoresRectangle)
 	{
-		StubEngine engine;
+		::utility::testing::RecordingEngine engine;
 
 		const ::utility::graphic::ScissorRect rect { 1.0f, 2.0f, 30.0f, 40.0f };
 		engine.setScissor(rect);
@@ -112,13 +135,25 @@ namespace tests::utility
 
 	TEST_F(TestEngine, ClearScissorRemovesRectangle)
 	{
-		StubEngine engine;
+		::utility::testing::RecordingEngine engine;
 
 		engine.setScissor(
 			::utility::graphic::ScissorRect { 1.0f, 2.0f, 3.0f, 4.0f });
 		engine.clearScissor();
 
 		EXPECT_FALSE(engine.getScissor().has_value());
+	}
+
+	TEST_F(TestEngine, GetScissorIsVirtualAndDispatchesToOverride)
+	{
+		ScissorOverrideEngine engine;
+		::utility::Engine &base = engine;
+
+		const auto scissor = base.getScissor();
+		ASSERT_TRUE(scissor.has_value());
+		const ::utility::graphic::ScissorRect expected { 9.0f, 8.0f, 7.0f,
+														 6.0f };
+		EXPECT_EQ(scissor.value(), expected);
 	}
 
 	TEST_F(TestEngine, ScissorRectEquality)
@@ -131,26 +166,58 @@ namespace tests::utility
 		EXPECT_NE(first, other);
 	}
 
+	TEST_F(TestEngine, DefaultLastErrorIsNullopt)
+	{
+		::utility::testing::RecordingEngine engine;
+
+		EXPECT_FALSE(engine.getLastError().has_value());
+	}
+
+	TEST_F(TestEngine, SetLastErrorIsFirstErrorWinsAndSticky)
+	{
+		ExposedEngine engine;
+
+		EXPECT_FALSE(engine.getLastError().has_value());
+		engine.setLastError(::utility::EngineError::DeviceLost);
+		ASSERT_TRUE(engine.getLastError().has_value());
+		EXPECT_EQ(engine.getLastError().value(),
+				  ::utility::EngineError::DeviceLost);
+
+		engine.setLastError(::utility::EngineError::OutOfMemory);
+		ASSERT_TRUE(engine.getLastError().has_value());
+		EXPECT_EQ(engine.getLastError().value(),
+				  ::utility::EngineError::DeviceLost);
+
+		EXPECT_NO_THROW(engine.pollEvents());
+		EXPECT_NO_THROW(engine.clear());
+		EXPECT_NO_THROW(engine.update());
+		EXPECT_NO_THROW(engine.present());
+		ASSERT_TRUE(engine.getLastError().has_value());
+		EXPECT_EQ(engine.getLastError().value(),
+				  ::utility::EngineError::DeviceLost);
+	}
+
 	TEST_F(TestEngine, TextInputIsUnavailableByDefault)
 	{
-		StubEngine engine;
+		::utility::testing::RecordingEngine engine;
 
 		EXPECT_FALSE(engine.isTextInputAvailable());
 	}
 
 	TEST_F(TestEngine, DefaultTextInputRequestsAreNoOps)
 	{
-		StubEngine engine;
+		::utility::testing::RecordingEngine engine;
 
 		EXPECT_NO_THROW(engine.requestTextInput(
 			::utility::event::TextInputRequest { "hello", 5, 0 }));
 		EXPECT_NO_THROW(engine.cancelTextInput());
 		EXPECT_FALSE(engine.isTextInputAvailable());
+		EXPECT_FALSE(engine.hasActiveTextInputRequest());
 	}
 
 	TEST_F(TestEngine, DefaultKeyboardInsetIsZero)
 	{
-		StubEngine engine;
+		::utility::testing::RecordingEngine engine;
 
 		EXPECT_FLOAT_EQ(engine.getKeyboardInset(), 0.0f);
 	}

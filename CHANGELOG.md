@@ -41,6 +41,77 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2026.3.3] - 2026-12-06
 
+## [2026.4.0] - 2026-12-30
+
+### Added
+
+- **Engine interface 1.0 (contract v3, breaking API/ABI):**
+  `utility::EngineError` (`RuntimeError = 1`, `DeviceLost`, `RuntimeLost`,
+  `OutOfMemory`), `utility::isFatal(EngineError)`, and the interface version
+  constants `Engine::kEngineInterfaceMajor` (`1`),
+  `kEngineInterfaceMinor` (`0`) and `kEngineInterfaceVersion`
+  (`0x00010000`). Contract v3 is the **first issued conformance baseline**
+  (v1 and v2 were unreleased drafts; under §13 V2.1 resolving draft
+  contradictions did not change the interface version — any later semantic
+  change that makes previously conforming code non-conforming is a major
+  bump).
+- **Engine defaulted virtuals:** `Engine::getViewportSize() const` (default
+  derived from `getView().getViewportSize()`), `Engine::getLastError() const`
+  (default `std::nullopt`) with protected first-error-wins sticky
+  `Engine::setLastError(EngineError)`, and base state `_lastError`.
+- **Engine contract documentation:** `docs/ENGINE_CONTRACT.md` contains
+  contract v3 in full, linked from `docs/ARCHITECTURE.md` and
+  `engine.hpp`; `docs/ENGINE_MIGRATION_1_0.md` records the old → new
+  migration note. Contract §16 open questions 3 and 4 (single per-frame
+  scissor, top-left y-down framebuffer pixels) and 12 (text-input extension)
+  are confirmed in the document (utility#175).
+- **Engine conformance suite and reference double:**
+  `utility/testing/recording_engine.hpp` (`utility::testing::RecordingEngine`)
+  and `utility/testing/engine_contract.hpp`
+  (`utility::testing::EngineContract`, macros
+  `UTILITY_INSTANTIATE_ENGINE_CONTRACT` /
+  `UTILITY_INSTANTIATE_RECORDING_ENGINE_CONTRACT`), plus
+  `utility/testing/test_renderable.hpp`, so other repositories can run the
+  contract suite without copying assertions. Rules not testable in-process are
+  listed in contract §14.3.
+- **Text-input caret and keyboard inset (additive minor extension,
+  utility#164):** `TextInputRequest::setCaretRect()` / `getCaretRect()` in
+  top-left y-down surface pixels (default zero-size = unknown; backed by the
+  new `utility::math::RectF`, which `utility::graphic::ScissorRect` now
+  aliases), `utility::event::KeyboardInsetEvent` reporting occluded surface
+  height in pixels (`0` hidden, negative clamped to `0`; published from
+  `pollEvents()`), and `Engine::getKeyboardInset() const` default `0`.
+
+### Changed
+
+- **Public API/ABI change (breaking, maintainer approval required per
+  `AGENTS.md` and requested in the PR for utility#173):**
+  `Engine::getScissor()` is now **virtual**; implementations overriding
+  `setScissor`/`clearScissor` must delegate to the base or override
+  `getScissor()` consistently. The base class layout changed (new vtable
+  entries and `_lastError`), so `utility`, `evan`, `guillaume` and all test
+  doubles must be rebuilt from the same `utility` revision.
+- **Breaking semantics adopted from contract v3:** scissor is single-frame
+  and reset by a submitting `present()` (top-left y-down framebuffer pixels);
+  `present()` without a completed `update()` is a warned no-op; `getView()`
+  must never throw and returns the documented fallback view; `updateObject()`
+  returning `false` invalidates the id; fatal errors are sticky first-error-
+  wins via `getLastError()` and post-fatal frame/object/text-input calls are
+  no-ops. See `docs/ENGINE_MIGRATION_1_0.md` for the full old → new list.
+- `utility::graphic::ScissorRect` is now a type alias of
+  `utility::math::RectF` (same four `float` fields and equality operators;
+  existing users compile unchanged).
+- `utility::graphic::Text::getTextDimensions()` and glyph mesh generation
+  guard a null font (missing/failed font load) and return `{0,0}` / an empty
+  mesh with a warning instead of dereferencing null, matching contract Q3.
+- Tests now build and register with CTest from the build root
+  (`enable_testing()` is called at the top level when `BUILD_TESTING=ON`).
+
+### Fixed
+
+- `RecordingEngine` replaces the local `StubEngine` in the engine tests and
+  is exercised by the `EngineContract` conformance suite.
+
 ## [Unreleased]
 
 ### Added
