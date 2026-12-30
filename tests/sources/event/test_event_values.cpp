@@ -2,6 +2,7 @@
 
 #include <sstream>
 
+#include "utility/event/keyboard_inset_event.hpp"
 #include "utility/event/quit_event.hpp"
 #include "utility/event/mouse_motion_event.hpp"
 #include "utility/event/mouse_button_event.hpp"
@@ -157,6 +158,7 @@ TEST_F(TestEvent, TextInputRequestDefaults)
 	EXPECT_EQ(request.getSelectionStart(), 0);
 	EXPECT_EQ(request.getSelectionLength(), 0);
 	EXPECT_EQ(request.getInputType(), TextInputRequest::InputType::Text);
+	EXPECT_EQ(request.getCaretRect(), RectF {});
 }
 
 TEST_F(TestEvent, TextInputRequestStoresConstructorValues)
@@ -173,16 +175,54 @@ TEST_F(TestEvent, TextInputRequestStoresConstructorValues)
 TEST_F(TestEvent, TextInputRequestSetGetChaining)
 {
 	TextInputRequest request;
+	const RectF caret { 10.0f, 20.0f, 2.0f, 24.0f };
 	TextInputRequest &ref =
 		request.setText("line one\nline two")
 			.setSelection(0, 8)
-			.setInputType(TextInputRequest::InputType::Multiline);
+			.setInputType(TextInputRequest::InputType::Multiline)
+			.setCaretRect(caret);
 
 	EXPECT_EQ(&ref, &request);
 	EXPECT_EQ(request.getText(), "line one\nline two");
 	EXPECT_EQ(request.getSelectionStart(), 0);
 	EXPECT_EQ(request.getSelectionLength(), 8);
 	EXPECT_EQ(request.getInputType(), TextInputRequest::InputType::Multiline);
+	EXPECT_EQ(request.getCaretRect(), caret);
+}
+
+TEST_F(TestEvent, KeyboardInsetDefaults)
+{
+	KeyboardInsetEvent event;
+	EXPECT_FLOAT_EQ(event.getInset(), 0.0f);
+}
+
+TEST_F(TestEvent, KeyboardInsetSetGetChaining)
+{
+	KeyboardInsetEvent event;
+	KeyboardInsetEvent &ref = event.setInset(120.0f);
+
+	EXPECT_EQ(&ref, &event);
+	EXPECT_FLOAT_EQ(event.getInset(), 120.0f);
+}
+
+TEST_F(TestEvent, KeyboardInsetClampsNegativeValue)
+{
+	KeyboardInsetEvent event;
+	event.setInset(-10.0f);
+
+	EXPECT_FLOAT_EQ(event.getInset(), 0.0f);
+}
+
+TEST_F(TestEvent, KeyboardInsetFactory)
+{
+	KeyboardInsetEvent::Factory factory;
+	auto base = factory.create();
+	ASSERT_NE(base, nullptr);
+	EXPECT_NE(std::dynamic_pointer_cast<KeyboardInsetEvent>(base), nullptr);
+
+	auto typed = factory.createTyped();
+	ASSERT_NE(typed, nullptr);
+	EXPECT_FLOAT_EQ(typed->getInset(), 0.0f);
 }
 
 TEST_F(TestEvent, PointerDefaults)

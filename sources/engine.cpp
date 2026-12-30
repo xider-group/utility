@@ -82,4 +82,9 @@ namespace utility
 		return false;
 	}
 
+	float Engine::getKeyboardInset(void) const
+	{
+		return 0.0f;
+	}
+
 }	 // namespace utility
