@@ -7,8 +7,10 @@
 
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 
 #include <utility/graphic/texture.hpp>
 
@@ -31,6 +33,31 @@ namespace utility::graphic
 	class FontSized
 	{
 		public:
+		/**
+		 * @brief Line metrics of a face at a specific font size.
+		 *
+		 * Values are expressed in pixels. The descender is reported as a
+		 * positive distance below the baseline, matching the value returned by
+		 * Font::getDescender.
+		 */
+		struct Metrics {
+			/**
+			 * @brief Distance from the baseline to the top of the line.
+			 */
+			float ascender = 0.0f;
+
+			/**
+			 * @brief Positive distance from the baseline to the bottom of the
+			 * line.
+			 */
+			float descender = 0.0f;
+
+			/**
+			 * @brief Vertical distance between two consecutive baselines.
+			 */
+			float lineHeight = 0.0f;
+		};
+
 		/**
 		 * @brief Constructs a FontSized object for a specific font size and
 		 * corresponding FreeType face.
@@ -82,6 +109,32 @@ namespace utility::graphic
 		bool hasGlyph(uint32_t codePoint) const;
 
 		/**
+		 * @brief Retrieves a previously generated glyph without rasterizing.
+		 *
+		 * Use this to obtain a glyph whose UVs are guaranteed to match the
+		 * current atlas size, for instance after the atlas has grown. Atlas
+		 * growth changes the normalized UVs of every cached glyph, so glyph
+		 * copies taken before the growth become stale.
+		 *
+		 * @param codePoint The Unicode code point to look up.
+		 * @return A copy of the cached glyph, or std::nullopt when the glyph
+		 * has not been generated yet.
+		 */
+		std::optional<Glyph> cachedGlyph(uint32_t codePoint) const;
+
+		/**
+		 * @brief Retrieves the revision of the atlas UV mapping.
+		 *
+		 * The revision increases whenever the mapping between glyph UVs and
+		 * atlas pixels changes, that is when the atlas grows or is regenerated.
+		 * Consumers that cached glyph UVs (for example in a mesh) can compare
+		 * this value to detect that they must rebuild their geometry.
+		 *
+		 * @return A monotonic revision counter.
+		 */
+		uint64_t atlasRevision() const noexcept;
+
+		/**
 		 * @brief Generates a glyph for a specific Unicode code point and adds
 		 * it to the texture atlas.
 		 *
@@ -118,6 +171,23 @@ namespace utility::graphic
 		 * bearing, advance, and texture coordinates in the atlas.
 		 */
 		std::vector<Glyph> generateGlyphs(const codePointString &codePoints);
+
+		/**
+		 * @brief Compute the line metrics of a face without allocating an
+		 * atlas or rasterizing a glyph.
+		 *
+		 * The face's pixel size is set to @p fontSize as a side effect, which
+		 * is the same setup glyph rasterization performs before loading a
+		 * glyph. This makes the metrics available for layout before any code
+		 * point is processed.
+		 *
+		 * @param fontSize The font size in pixels.
+		 * @param face The FreeType face handle (kept opaque).
+		 * @return The line metrics, or std::nullopt when the face is invalid
+		 * or its pixel size cannot be applied.
+		 */
+		static std::optional<Metrics> measureMetrics(uint32_t fontSize,
+													 void *face);
 
 		/**
 		 * @brief Compute glyph metrics for a code point without rasterizing or
@@ -167,6 +237,22 @@ namespace utility::graphic
 		void resizeAtlas(int newHeight);
 
 		/**
+		 * @brief Pixel rectangle occupied by a glyph in the atlas.
+		 */
+		struct GlyphPlacement {
+			int x;		   ///< Left edge in pixels.
+			int y;		   ///< Top edge in pixels.
+			int width;	   ///< Width in pixels.
+			int height;	   ///< Height in pixels.
+		};
+
+		/**
+		 * @brief Recompute the normalized UVs of every cached glyph from its
+		 * pixel placement and the current atlas dimensions.
+		 */
+		void refreshGlyphUVs();
+
+		/**
 		 * @brief The font size in points for this FontSized object.
 		 */
 		std::shared_ptr<Texture> _generatedAtlas;
@@ -189,6 +275,17 @@ namespace utility::graphic
 		 * @brief A map storing the generated glyphs for this font size.
 		 */
 		std::map<uint32_t, Glyph> _generatedGlyphs;
+
+		/**
+		 * @brief Pixel placement of the generated glyphs, used to recompute
+		 * their UVs when the atlas dimensions change.
+		 */
+		std::map<uint32_t, GlyphPlacement> _glyphPlacements;
+
+		/**
+		 * @brief Monotonic revision of the atlas UV mapping.
+		 */
+		uint64_t _atlasRevision = 0;
 
 		/**
 		 * @brief The width of the texture atlas.
