@@ -24,6 +24,7 @@ set(UTILITY_SOURCES
     sources/event/hand_thumb_stick_event.cpp
     sources/event/hand_trigger_event.cpp
     sources/event/keyboard_event.cpp
+    sources/event/keyboard_inset_event.cpp
     sources/event/mouse_button_event.cpp
     sources/event/mouse_motion_event.cpp
     sources/event/mouse_wheel_event.cpp
@@ -97,6 +98,7 @@ set(UTILITY_TEST_SOURCES
     sources/graphic/test_ray.cpp
     sources/graphic/test_scale.cpp
     sources/graphic/test_shader.cpp
+    sources/graphic/test_text.cpp
     sources/graphic/test_transform.cpp
     sources/graphic/test_vertex.cpp
     sources/graphic/test_view.cpp

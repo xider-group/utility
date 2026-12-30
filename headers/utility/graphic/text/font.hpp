@@ -13,6 +13,7 @@
 #include <functional>
 #include <iostream>
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 #include <utility/system_io/file.hpp>
@@ -131,7 +132,9 @@ namespace utility::graphic
 		 * between lines of text.
 		 *
 		 * Like getAscender, the value is resolved from the primary face and is
-		 * unaffected by fallback assets.
+		 * unaffected by fallback assets. The value is available before glyphs
+		 * are rasterized, so multiline layout can reserve space for empty
+		 * lines.
 		 *
 		 * @param fontSize The font size for which to retrieve the line height.
 		 * @return The line height in pixels, or 0 when no face is loaded or
@@ -160,16 +163,36 @@ namespace utility::graphic
 											 const codePointString &codePoints);
 
 		/**
-		 * @brief Measure the bounding size of a string of code points without
-		 * rasterizing or mutating any glyph atlas.
+		 * @brief Measure the bounding size of a single line of code points
+		 * without rasterizing or mutating any glyph atlas.
 		 *
-		 * This is a side-effect-free measurement based on glyph metrics.
+		 * This is a side-effect-free measurement based on glyph metrics. It
+		 * does not interpret line breaks; callers that support multiline text
+		 * must measure each line separately.
+		 *
 		 * @param fontSize The font size to measure with.
 		 * @param codePoints The code points to measure.
 		 * @return The width and height (in pixels) the text would occupy.
 		 */
 		math::Vector2F measureText(uint32_t fontSize,
 								   const codePointString &codePoints) const;
+
+		/**
+		 * @brief Measure glyph metrics for a string, keeping one entry per code
+		 * point.
+		 *
+		 * Unlike processCodePoints(), the result is index-aligned with the
+		 * input: a code point that no loaded face supports produces
+		 * std::nullopt. Nothing is rasterized and the atlas is not mutated, so
+		 * callers can lay text out without generating glyphs.
+		 *
+		 * @param fontSize The font size to measure with.
+		 * @param codePoints The code points to measure.
+		 * @return One optional Glyph per input code point.
+		 */
+		std::vector<std::optional<Glyph>>
+			measureCodePoints(uint32_t fontSize,
+							  const codePointString &codePoints) const;
 
 		/**
 		 * @brief Retrieves the paths of the loaded font assets.

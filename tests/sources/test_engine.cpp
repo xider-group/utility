@@ -148,4 +148,11 @@ namespace tests::utility
 		EXPECT_FALSE(engine.isTextInputAvailable());
 	}
 
+	TEST_F(TestEngine, DefaultKeyboardInsetIsZero)
+	{
+		StubEngine engine;
+
+		EXPECT_FLOAT_EQ(engine.getKeyboardInset(), 0.0f);
+	}
+
 }	 // namespace tests::utility
