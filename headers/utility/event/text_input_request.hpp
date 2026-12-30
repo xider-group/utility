@@ -41,6 +41,12 @@ namespace utility::event
 	 * `selectionStart + selectionLength <= text.size()`; hosts clamp values
 	 * that fall outside the text. Hosts whose keyboard API uses a different
 	 * unit (for example UTF-16 code units) convert the offsets themselves.
+	 *
+	 * The optional caret rectangle is expressed in surface pixels with the
+	 * origin at the top-left, y growing down — the same coordinate space as
+	 * utility::event::PointerEvent::SurfacePosition and
+	 * utility::graphic::ScissorRect. Its default `{0, 0, 0, 0}` (zero size)
+	 * means the caret position is unknown.
 	 */
 	class TextInputRequest
 	{
@@ -130,10 +136,12 @@ namespace utility::event
 		/**
 		 * @brief Set the caret rectangle in surface pixels.
 		 *
-		 * The rectangle uses surface pixels with the origin at the top-left,
-		 * the same space as utility::event::PointerEvent::SurfacePosition. A
+		 * The rectangle is in surface pixels with the origin at the top-left,
+		 * y growing down — the same space as
+		 * utility::event::PointerEvent::SurfacePosition and
+		 * utility::graphic::ScissorRect (aliased to the same RectF type). A
 		 * zero-size rectangle (width <= 0 or height <= 0) means the caret
-		 * position is unknown.
+		 * position is unknown; hosts that ignore it behave as before.
 		 *
 		 * @param caretRect Caret rectangle in surface pixels.
 		 * @return Reference to this request for method chaining.
