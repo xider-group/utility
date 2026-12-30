@@ -72,8 +72,9 @@ Vectors, matrices, quaternions, and scalar helpers backed by GLM.
 Rendering-friendly data types.
 
 - Types: `Color`, `Pose`, `Position`, `Scale`, `Orientation`, `Vertex`,
-  `Mesh`, `Material`, `Shader`, `Texture`, `View`, `Ray`, and text/font types
-  (`Font`, `FontSized`, `CodePoints`, `Text`).
+  `Mesh`, `Material`, `Shader`, `Texture`, `View`, `Ray`, `ScissorRect`
+  (alias of `utility::math::RectF`), and text/font types (`Font`,
+  `FontSized`, `CodePoints`, `Text`).
 - Meshes store geometry in local (object) space; world placement comes from the
   pose, not from baked vertex positions. `Renderable::getModelMatrix()` and the
   `transform.hpp` helpers (`poseToMatrix`, `modelMatrix`) convert a pose (and an
@@ -129,6 +130,21 @@ Asset and file helpers for desktop and Android.
 - `RessourceProvider::resolveCachePath()` maps a name below
   `<writableRoot>/evan/`, and `createCacheFile()` / `readCacheFile()` provide a
   simple binary cache round-trip without retaining the blob in the asset map.
+
+### `utility::testing`
+
+Test-support headers for engine implementations and consumers. They require
+GoogleTest for the conformance suite definitions.
+
+- `RecordingEngine` is the reference in-memory `Engine` double: it obeys the
+  base-state, id, object, presentability-latch, scissor, text-input, event and
+  fatal-error rules of [ENGINE_CONTRACT.md](ENGINE_CONTRACT.md) and exposes
+  test hooks for failure/error/event injection and inspection.
+- `EngineContract` is the reusable GoogleTest conformance suite over
+  `utility::Engine &` and `RecordingEngine`; instantiate it with
+  `UTILITY_INSTANTIATE_ENGINE_CONTRACT` (generic checks) and
+  `UTILITY_INSTANTIATE_RECORDING_ENGINE_CONTRACT` (full injection checks).
+- `TestRenderable` is a configurable `Renderable` helper for contract tests.
 
 ### `utility::logging`
 
