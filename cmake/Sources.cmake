@@ -90,6 +90,7 @@ set(UTILITY_TEST_SOURCES
     sources/graphic/test_color.cpp
     sources/graphic/test_field_of_view.cpp
     sources/graphic/test_font.cpp
+    sources/graphic/test_font_sized.cpp
     sources/graphic/test_material.cpp
     sources/graphic/test_mesh.cpp
     sources/graphic/test_orientation.cpp
@@ -100,6 +101,7 @@ set(UTILITY_TEST_SOURCES
     sources/graphic/test_shader.cpp
     sources/graphic/test_text.cpp
     sources/graphic/test_transform.cpp
+    sources/graphic/test_texture.cpp
     sources/graphic/test_vertex.cpp
     sources/graphic/test_view.cpp
     sources/logging/test_logger.cpp
