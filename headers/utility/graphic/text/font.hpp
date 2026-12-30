@@ -13,6 +13,7 @@
 #include <functional>
 #include <iostream>
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 #include <utility/system_io/file.hpp>
@@ -92,9 +93,16 @@ namespace utility::graphic
 		 * highest point of the font. It is used in text layout calculations to
 		 * determine the vertical positioning of text.
 		 *
+		 * Metrics are resolved from the primary face, which is the first asset
+		 * passed to the constructor. Any additional asset only supplies glyphs
+		 * the primary face lacks: fallbacks never change the reported metrics.
+		 * When several faces should share one baseline, make the face that
+		 * drives layout metrics the first asset, or build one Font per face.
+		 *
 		 * @param fontSize The font size for which to retrieve the ascender
 		 * value.
-		 * @return The ascender value for the specified font size.
+		 * @return The ascender value in pixels, or 0 when no face is loaded or
+		 * the size cannot be applied.
 		 */
 		float getAscender(uint32_t fontSize) const;
 
@@ -105,9 +113,14 @@ namespace utility::graphic
 		 * lowest point of the font. It is used in text layout calculations to
 		 * determine the vertical positioning of text.
 		 *
+		 * Like getAscender, the value is resolved from the primary face and is
+		 * unaffected by fallback assets.
+		 *
 		 * @param fontSize The font size for which to retrieve the descender
 		 * value.
-		 * @return The descender value for the specified font size.
+		 * @return The descender value in pixels as a positive distance below
+		 * the baseline, or 0 when no face is loaded or the size cannot be
+		 * applied.
 		 */
 		float getDescender(uint32_t fontSize) const;
 
@@ -118,8 +131,14 @@ namespace utility::graphic
 		 * text. It is used in text layout calculations to determine the spacing
 		 * between lines of text.
 		 *
+		 * Like getAscender, the value is resolved from the primary face and is
+		 * unaffected by fallback assets. The value is available before glyphs
+		 * are rasterized, so multiline layout can reserve space for empty
+		 * lines.
+		 *
 		 * @param fontSize The font size for which to retrieve the line height.
-		 * @return The line height for the specified font size.
+		 * @return The line height in pixels, or 0 when no face is loaded or
+		 * the size cannot be applied.
 		 */
 		float getLineHeight(uint32_t fontSize) const;
 
@@ -144,10 +163,13 @@ namespace utility::graphic
 											 const codePointString &codePoints);
 
 		/**
-		 * @brief Measure the bounding size of a string of code points without
-		 * rasterizing or mutating any glyph atlas.
+		 * @brief Measure the bounding size of a single line of code points
+		 * without rasterizing or mutating any glyph atlas.
 		 *
-		 * This is a side-effect-free measurement based on glyph metrics.
+		 * This is a side-effect-free measurement based on glyph metrics. It
+		 * does not interpret line breaks; callers that support multiline text
+		 * must measure each line separately.
+		 *
 		 * @param fontSize The font size to measure with.
 		 * @param codePoints The code points to measure.
 		 * @return The width and height (in pixels) the text would occupy.
@@ -169,6 +191,23 @@ namespace utility::graphic
 		 * size (zero when no atlas exists yet).
 		 */
 		uint64_t atlasRevision(uint32_t fontSize) const;
+
+		/**
+		 * @brief Measure glyph metrics for a string, keeping one entry per code
+		 * point.
+		 *
+		 * Unlike processCodePoints(), the result is index-aligned with the
+		 * input: a code point that no loaded face supports produces
+		 * std::nullopt. Nothing is rasterized and the atlas is not mutated, so
+		 * callers can lay text out without generating glyphs.
+		 *
+		 * @param fontSize The font size to measure with.
+		 * @param codePoints The code points to measure.
+		 * @return One optional Glyph per input code point.
+		 */
+		std::vector<std::optional<Glyph>>
+			measureCodePoints(uint32_t fontSize,
+							  const codePointString &codePoints) const;
 
 		/**
 		 * @brief Retrieves the paths of the loaded font assets.
@@ -241,6 +280,22 @@ namespace utility::graphic
 		 * the specified Unicode code point.
 		 */
 		std::string _getFaceNameForGlyph(uint32_t codePoint) const;
+
+		/**
+		 * @brief Retrieves the face used to resolve line metrics.
+		 *
+		 * @return The handle of the primary face (the first asset passed to the
+		 * constructor), or nullptr when no face was loaded.
+		 */
+		void *_getPrimaryFace(void) const;
+
+		/**
+		 * @brief Path of the primary face, i.e. the first loaded asset.
+		 *
+		 * Line metrics are always resolved from this face. The remaining faces
+		 * only contribute glyphs the primary face lacks.
+		 */
+		std::string _primaryFaceName;
 
 		/**
 		 * @brief FreeType library instance used for managing font resources.

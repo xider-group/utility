@@ -31,7 +31,9 @@
 #pragma once
 
 #include <cmath>
+#include <cstddef>
 #include <string>
+#include <vector>
 
 #include <utility/graphic/renderable.hpp>
 
@@ -73,10 +75,81 @@ namespace utility::graphic
 		public Renderable,
 		protected logging::Loggable<Text, logging::DefaultLogger>
 	{
+		public:
+		/**
+		 * @brief A supported code point placed by the layout.
+		 */
+		struct GlyphPlacement {
+			std::size_t codePointIndex = 0;	   ///< Index in the decoded content
+			math::Vector2F position;	///< Measured top-left (local space)
+			math::Vector2F size;		///< Measured ink size
+		};
+
+		/**
+		 * @brief One laid-out line of text.
+		 *
+		 * Offsets are code point indices. Line feeds are not part of a line;
+		 * they sit between one line's endOffset and the next line's
+		 * startOffset.
+		 */
+		struct Line {
+			std::size_t startOffset = 0;	   ///< First code point offset
+			std::size_t endOffset	= 0;	   ///< One past the last code point
+			float width				= 0.0f;	   ///< Advance width in pixels
+			float height			= 0.0f;	   ///< Ink height in pixels
+			double baseline			= 0.0;	   ///< Local y of the line baseline
+			std::vector<double> caretStops;	   ///< x for [start, end] offsets
+			std::vector<GlyphPlacement>
+				glyphs;	   ///< Supported code points only
+		};
+
+		/**
+		 * @brief Caret box in Text-local space (positive y is up).
+		 */
+		struct CaretPosition {
+			math::Vector2F position;	///< Top-left corner of the caret box
+			float height = 0.0f;		///< Box height, extending towards -y
+		};
+
+		/**
+		 * @brief Layout shared by measurement, rendering and editing.
+		 *
+		 * Offsets count decoded Unicode code points. Unsupported code points do
+		 * not render but still occupy a zero-width caret stop.
+		 */
+		struct Layout {
+			std::vector<Line> lines;				 ///< Visual lines, in order
+			graphic::SizeF bounds { 0.0f, 0.0f };	 ///< Measured bounds
+			float lineHeight = 0.0f;	///< Space between baselines
+			float descent	 = 0.0f;	///< Positive font descent
+
+			/**
+			 * @brief Get the caret box for a code point offset.
+			 * @param codePointOffset Offset into the decoded code points.
+			 * @return The caret box, clamped to the content.
+			 */
+			CaretPosition getCaretPosition(std::size_t codePointOffset) const;
+
+			/**
+			 * @brief Find the code point offset nearest to a local point.
+			 * @param position Point in Text-local space.
+			 * @return The nearest code point offset.
+			 */
+			std::size_t getOffsetAt(const math::Vector2F &position) const;
+		};
+
 		private:
-		std::string _content;	  ///< Text content to display
-		std::string _fontPath;	  ///< Path to the font file
-		float _fontSize;		  ///< Font size in points
+		std::string _content;	   ///< Text content to display
+		std::string _fontPath;	   ///< Path to the font file
+		float _fontSize;		   ///< Font size in points
+		float _maxWidth = 0.0f;	   ///< Wrap width in pixels; <= 0 disables
+
+		/**
+		 * @brief Compute the layout for a decoded code point string.
+		 * @param codePoints The decoded content.
+		 * @return The layout used for measurement and rendering.
+		 */
+		Layout computeLayout(const codePointString &codePoints) const;
 
 		protected:
 		std::shared_ptr<Font>
@@ -90,6 +163,11 @@ namespace utility::graphic
 		 * content, font, or font size changes. It uses the Font class to
 		 * retrieve the necessary glyph information and constructs a new Mesh
 		 * object that represents the geometry of the text for rendering.
+		 *
+		 * Line feeds split the content into lines. Each line starts at the
+		 * left edge of the text and is placed one line height below the
+		 * previous line. Carriage returns are ignored so CRLF content is
+		 * treated as a single line break.
 		 */
 		void updateMesh(void);
 
@@ -215,10 +293,39 @@ namespace utility::graphic
 		 * Font class to retrieve the glyph information for the text content and
 		 * computes the overall width and height of the text as it would be
 		 * rendered, which can be useful for layout and positioning purposes.
+		 *
+		 * The width is the width of the widest line. The height covers all
+		 * lines, including the spacing between them, so it matches the
+		 * multiline layout produced by updateMesh().
+		 *
 		 * @return A SizeF containing the width and height of the rendered
 		 * text.
 		 */
 		graphic::SizeF getTextDimensions(void) const;
+
+		/**
+		 * @brief Compute the layout for the current content.
+		 *
+		 * The layout owns line breaks, measured bounds, glyph placement and
+		 * caret positions. It is recomputed from the current state on every
+		 * call and does not rasterize glyphs.
+		 *
+		 * @return The layout of the current content.
+		 */
+		Layout getLayout(void) const;
+
+		/**
+		 * @brief Get the wrap width.
+		 * @return The max width in pixels; 0 or less means no wrapping.
+		 */
+		float getMaxWidth(void) const noexcept;
+
+		/**
+		 * @brief Set the wrap width and rebuild the mesh.
+		 * @param maxWidth Wrap width in pixels; 0 or less disables wrapping.
+		 * @return Reference to this Text instance for chaining.
+		 */
+		Text &setMaxWidth(float maxWidth);
 
 		/**
 		 * @brief Set the font size.
@@ -275,8 +382,8 @@ namespace utility::graphic
 		bool operator==(const Text &other) const
 		{
 			return _content == other._content && _fontPath == other._fontPath
-				&& _fontSize == other._fontSize && _color == other._color
-				&& _pose == other._pose;
+				&& _fontSize == other._fontSize && _maxWidth == other._maxWidth
+				&& _color == other._color && _pose == other._pose;
 		}
 
 		/**

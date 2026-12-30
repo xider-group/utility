@@ -59,8 +59,9 @@ external synchronization. Specifically:
 Vectors, matrices, quaternions, and scalar helpers backed by GLM.
 
 - Types: `Vector`, `Matrix`, `Quaternion`, `Aabb` (3D axis-aligned bounding
-  box, with `AabbF`/`AabbD` aliases), and free functions for perspective,
-  look-at, rotation, and integer/trigonometric helpers.
+  box, with `AabbF`/`AabbD` aliases), `RectF` (2D axis-aligned rectangle), and
+  free functions for perspective, look-at, rotation, and
+  integer/trigonometric helpers.
 - Invariants: square matrices default to a documented construction; component
   counts are fixed at compile time and validated at construction.
 - Use: construct with braced lists of exactly the required number of
@@ -73,6 +74,10 @@ Rendering-friendly data types.
 - Types: `Color`, `Pose`, `Position`, `Scale`, `Orientation`, `Vertex`,
   `Mesh`, `Material`, `Shader`, `Texture`, `View`, `Ray`, and text/font types
   (`Font`, `FontSized`, `CodePoints`, `Text`).
+- `Text::setMaxWidth()` enables soft wrapping (word wrap at spaces, hard break
+  for overlong words). `Text::getLayout()` returns the line breaks, glyph
+  placement, measured bounds and caret mapping shared by measurement and mesh
+  generation; caret offsets are Unicode code point indices.
 - Meshes store geometry in local (object) space; world placement comes from the
   pose, not from baked vertex positions. `Renderable::getModelMatrix()` and the
   `transform.hpp` helpers (`poseToMatrix`, `modelMatrix`) convert a pose (and an
@@ -87,6 +92,11 @@ Rendering-friendly data types.
   in the meantime.
 - Assets such as materials, models, shaders, and textures are usually loaded
   through `utility::RessourceProvider` rather than constructed directly.
+- A `Font` can be built from several assets; the first one is the primary face
+  and the only source of layout metrics (`getAscender`, `getDescender`,
+  `getLineHeight`). The remaining assets are fallbacks that only supply glyphs
+  the primary face lacks, so pass the face that should drive line spacing
+  first, or build one `Font` per face.
 - `RessourceProvider` resolves every asset path through an optional base path;
   without one, paths are relative to the process working directory. Missing
   required assets (including the built-in `textures/default_texture.png` used
@@ -99,10 +109,11 @@ Rendering-friendly data types.
 Event models for input and XR interactions.
 
 - Types: `Event`, `MouseMotionEvent`, `MouseButtonEvent`, `PointerEvent`,
-  keyboard and text input events, `TextInputRequest` (the soft-keyboard
-  snapshot passed to `Engine::requestTextInput()`), and XR hand events.
-  `PointerEvent` carries a stable pointer id, phase, device kind, surface
-  position, pressure and timestamp.
+  keyboard and text input events, `KeyboardInsetEvent` (occluded keyboard
+  height in surface pixels), `TextInputRequest` (the soft-keyboard snapshot
+  passed to `Engine::requestTextInput()`, including the caret rectangle), and
+  XR hand events. `PointerEvent` carries a stable pointer id, phase, device
+  kind, surface position, pressure and timestamp.
 - The pointer model, coordinate space and platform obligations are described
   in [ARCHITECTURE.md](ARCHITECTURE.md#input-model).
 - Each concrete event exposes a `Factory` that produces either a base `Event`
