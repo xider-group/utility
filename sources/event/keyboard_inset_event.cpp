@@ -25,19 +25,6 @@
 namespace utility::event
 {
 
-	KeyboardInsetEvent::Factory::~Factory(void) = default;
-
-	std::shared_ptr<Event> KeyboardInsetEvent::Factory::create(void) const
-	{
-		return std::make_unique<KeyboardInsetEvent>();
-	}
-
-	std::shared_ptr<KeyboardInsetEvent>
-		KeyboardInsetEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<KeyboardInsetEvent>();
-	}
-
 	KeyboardInsetEvent::KeyboardInsetEvent(void) = default;
 
 	KeyboardInsetEvent::~KeyboardInsetEvent(void) = default;

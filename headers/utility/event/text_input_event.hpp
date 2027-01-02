@@ -40,28 +40,6 @@ namespace utility::event
 
 		public:
 		/**
-		 * @brief Factory for creating TextInputEvent instances.
-		 */
-		class Factory: public Event::AbstractFactory
-		{
-			public:
-			~Factory(void) override;
-
-			/**
-			 * @brief Create a TextInputEvent as a base Event pointer.
-			 * @return Newly created TextInputEvent as std::shared_ptr<Event>.
-			 */
-			std::shared_ptr<Event> create(void) const override;
-
-			/**
-			 * @brief Create a strongly-typed TextInputEvent.
-			 * @return Newly created TextInputEvent as
-			 * std::shared_ptr<TextInputEvent>.
-			 */
-			std::shared_ptr<TextInputEvent> createTyped(void) const;
-		};
-
-		/**
 		 * @brief Default constructor.
 		 */
 		explicit TextInputEvent(void);

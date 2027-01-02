@@ -41,8 +41,8 @@ graph TD
 ## Input Model
 
 `utility::event::PointerEvent` is the platform-neutral path for touch and pen
-input. Mouse events (`MouseMotionEvent`, `MouseButtonEvent`,
-`MouseWheelEvent`) remain the desktop contract; a platform may emit both
+input. Mouse events (`CursorPosEvent`, `MouseButtonEvent`,
+`ScrollEvent`) remain the desktop contract; a platform may emit both
 families for the same physical device.
 
 - **Coordinates.** Pointer positions are surface pixels with the origin at the

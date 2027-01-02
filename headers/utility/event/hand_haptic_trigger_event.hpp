@@ -35,27 +35,6 @@ namespace utility::event
 	class HandHapticTriggerEvent: public HandHapticEvent
 	{
 		public:
-		/**
-		 * @brief Factory for creating HandHapticTriggerEvent instances.
-		 */
-		class Factory: public Event::AbstractFactory
-		{
-			public:
-			~Factory(void) override;
-
-			/**
-			 * @brief Create a HandHapticTriggerEvent as base Event pointer.
-			 * @return Newly created HandHapticTriggerEvent.
-			 */
-			std::shared_ptr<Event> create(void) const override;
-
-			/**
-			 * @brief Create a strongly-typed HandHapticTriggerEvent.
-			 * @return Newly created HandHapticTriggerEvent.
-			 */
-			std::shared_ptr<HandHapticTriggerEvent> createTyped(void) const;
-		};
-
 		explicit HandHapticTriggerEvent(void);
 		~HandHapticTriggerEvent(void) override;
 	};

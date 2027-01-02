@@ -29,19 +29,6 @@
 namespace utility::event
 {
 
-	HandHapticEvent::Factory::~Factory(void) = default;
-
-	std::shared_ptr<Event> HandHapticEvent::Factory::create(void) const
-	{
-		return std::make_unique<HandHapticEvent>();
-	}
-
-	std::shared_ptr<HandHapticEvent>
-		HandHapticEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<HandHapticEvent>();
-	}
-
 	HandHapticEvent::HandHapticEvent(void) = default;
 
 	HandHapticEvent::~HandHapticEvent(void) = default;

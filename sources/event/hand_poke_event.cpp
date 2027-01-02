@@ -25,19 +25,6 @@
 namespace utility::event
 {
 
-	HandPokeEvent::Factory::~Factory(void) = default;
-
-	std::shared_ptr<Event> HandPokeEvent::Factory::create(void) const
-	{
-		return std::make_unique<HandPokeEvent>();
-	}
-
-	std::shared_ptr<HandPokeEvent>
-		HandPokeEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<HandPokeEvent>();
-	}
-
 	HandPokeEvent::HandPokeEvent(void) = default;
 
 	HandPokeEvent::~HandPokeEvent(void) = default;

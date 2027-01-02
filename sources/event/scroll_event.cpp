@@ -20,42 +20,26 @@
  SOFTWARE.
  */
 
-#include "utility/event/mouse_wheel_event.hpp"
+#include "utility/event/scroll_event.hpp"
 
 namespace utility::event
 {
 
-	MouseWheelEvent::Factory::~Factory(void)
+	ScrollEvent::ScrollEvent(void)
 	{
 	}
 
-	std::shared_ptr<Event> MouseWheelEvent::Factory::create(void) const
-	{
-		return this->createTyped();
-	}
-
-	std::shared_ptr<MouseWheelEvent>
-		MouseWheelEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<MouseWheelEvent>();
-	}
-
-	MouseWheelEvent::MouseWheelEvent(void)
+	ScrollEvent::~ScrollEvent(void)
 	{
 	}
 
-	MouseWheelEvent::~MouseWheelEvent(void)
-	{
-	}
-
-	MouseWheelEvent &
-		MouseWheelEvent::setOffset(const math::Vector2F &offset) noexcept
+	ScrollEvent &ScrollEvent::setOffset(const math::Vector2F &offset) noexcept
 	{
 		_offset = offset;
 		return *this;
 	}
 
-	math::Vector2F MouseWheelEvent::getOffset(void) const noexcept
+	math::Vector2F ScrollEvent::getOffset(void) const noexcept
 	{
 		return _offset;
 	}

@@ -35,27 +35,6 @@ namespace utility::event
 	class PalmEvent: public HandEvent
 	{
 		public:
-		/**
-		 * @brief Factory for creating PalmEvent instances.
-		 */
-		class Factory: public Event::AbstractFactory
-		{
-			public:
-			~Factory(void) override;
-
-			/**
-			 * @brief Create a PalmEvent as base Event pointer.
-			 * @return Newly created PalmEvent.
-			 */
-			std::shared_ptr<Event> create(void) const override;
-
-			/**
-			 * @brief Create a strongly-typed PalmEvent.
-			 * @return Newly created PalmEvent.
-			 */
-			std::shared_ptr<PalmEvent> createTyped(void) const;
-		};
-
 		public:
 		/**
 		 * @brief Default constructor.

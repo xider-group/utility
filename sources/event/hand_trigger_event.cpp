@@ -27,19 +27,6 @@
 namespace utility::event
 {
 
-	HandTriggerEvent::Factory::~Factory(void) = default;
-
-	std::shared_ptr<Event> HandTriggerEvent::Factory::create(void) const
-	{
-		return std::make_unique<HandTriggerEvent>();
-	}
-
-	std::shared_ptr<HandTriggerEvent>
-		HandTriggerEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<HandTriggerEvent>();
-	}
-
 	HandTriggerEvent::HandTriggerEvent(void) = default;
 
 	HandTriggerEvent::~HandTriggerEvent(void) = default;

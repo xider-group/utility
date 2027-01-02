@@ -20,7 +20,7 @@
  SOFTWARE.
  */
 
-#include "utility/event/file_drop_event.hpp"
+#include "utility/event/drop_event.hpp"
 
 namespace utility::event
 {
@@ -29,40 +29,22 @@ namespace utility::event
 	// Factory methods //
 	////////////////////
 
-	FileDropEvent::Factory::~Factory(void) = default;
+	DropEvent::DropEvent(void) = default;
 
-	std::shared_ptr<Event> FileDropEvent::Factory::create(void) const
-	{
-		return std::make_unique<FileDropEvent>();
-	}
+	DropEvent::~DropEvent(void) = default;
 
-	std::shared_ptr<FileDropEvent>
-		FileDropEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<FileDropEvent>();
-	}
-
-	////////////////////
-	// Public methods //
-	//////////////////
-
-	FileDropEvent::FileDropEvent(void) = default;
-
-	FileDropEvent::~FileDropEvent(void) = default;
-
-	FileDropEvent &
-		FileDropEvent::setPaths(const std::vector<std::string> &paths)
+	DropEvent &DropEvent::setPaths(const std::vector<std::string> &paths)
 	{
 		_paths = paths;
 		return *this;
 	}
 
-	const std::vector<std::string> &FileDropEvent::getPaths(void) const noexcept
+	const std::vector<std::string> &DropEvent::getPaths(void) const noexcept
 	{
 		return _paths;
 	}
 
-	std::size_t FileDropEvent::getCount(void) const noexcept
+	std::size_t DropEvent::getCount(void) const noexcept
 	{
 		return _paths.size();
 	}

@@ -22,36 +22,28 @@
 
 #pragma once
 
-#include <memory>
+#include <cstdint>
 #include <type_traits>
-#include <ostream>
 
 namespace utility::event
 {
 
 	/**
-	 * @brief Base class for events in the event system.
+	 * @brief Base value shared by every event.
 	 *
-	 * Serves as a polymorphic base for all event types.
+	 * Platforms fill the stamp when the event is captured: a monotonic
+	 * timestamp, the opaque identifier of the window/session that produced it
+	 * and a sequence number that increases in poll order. A value of zero
+	 * means that the platform did not provide the field.
 	 */
 	class Event
 	{
+		private:
+		std::uint64_t _timestampNs { 0 };
+		std::uint64_t _sequence { 0 };
+		std::uint32_t _sourceId { 0 };
+
 		public:
-		/**
-		 * @brief Abstract factory interface for creating events.
-		 */
-		class AbstractFactory
-		{
-			public:
-			virtual ~AbstractFactory(void) = default;
-
-			/**
-			 * @brief Create an event instance.
-			 * @return Polymorphic pointer to a newly created event.
-			 */
-			virtual std::shared_ptr<Event> create(void) const = 0;
-		};
-
 		/**
 		 * @brief Default constructor.
 		 */
@@ -61,10 +53,70 @@ namespace utility::event
 		 * @brief Virtual destructor.
 		 */
 		virtual ~Event(void) = default;
+
+		/**
+		 * @brief Set the monotonic capture time.
+		 * @param timestampNs Nanoseconds since an unspecified monotonic epoch.
+		 * @return Reference to this event.
+		 */
+		Event &setTimestamp(std::uint64_t timestampNs) noexcept
+		{
+			_timestampNs = timestampNs;
+			return *this;
+		}
+
+		/**
+		 * @brief Get the monotonic capture time in nanoseconds.
+		 * @return The timestamp, or 0 when unavailable.
+		 */
+		std::uint64_t getTimestamp(void) const noexcept
+		{
+			return _timestampNs;
+		}
+
+		/**
+		 * @brief Set the order of the event within its poll.
+		 * @param sequence Zero-based sequence number.
+		 * @return Reference to this event.
+		 */
+		Event &setSequence(std::uint64_t sequence) noexcept
+		{
+			_sequence = sequence;
+			return *this;
+		}
+
+		/**
+		 * @brief Get the order of the event within its poll.
+		 * @return The sequence number, or 0 when unset.
+		 */
+		std::uint64_t getSequence(void) const noexcept
+		{
+			return _sequence;
+		}
+
+		/**
+		 * @brief Set the opaque window or session identifier.
+		 * @param sourceId Platform-assigned identifier.
+		 * @return Reference to this event.
+		 */
+		Event &setSourceId(std::uint32_t sourceId) noexcept
+		{
+			_sourceId = sourceId;
+			return *this;
+		}
+
+		/**
+		 * @brief Get the opaque window or session identifier.
+		 * @return The identifier, or 0 when unset.
+		 */
+		std::uint32_t getSourceId(void) const noexcept
+		{
+			return _sourceId;
+		}
 	};
 
 	/**
-	 * @brief Concept to ensure a type inherits from Event.
+	 * @brief Concept matching every concrete event type.
 	 * @tparam Type The type to check.
 	 */
 	template<typename Type>

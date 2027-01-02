@@ -38,27 +38,6 @@ namespace utility::event
 	{
 		public:
 		/**
-		 * @brief Factory for creating QuitEvent instances.
-		 */
-		class Factory: public Event::AbstractFactory
-		{
-			public:
-			~Factory(void) override;
-
-			/**
-			 * @brief Create a QuitEvent as a base Event pointer.
-			 * @return Newly created QuitEvent as std::shared_ptr<Event>.
-			 */
-			std::shared_ptr<Event> create(void) const override;
-
-			/**
-			 * @brief Create a strongly-typed QuitEvent.
-			 * @return Newly created QuitEvent as std::shared_ptr<QuitEvent>.
-			 */
-			std::shared_ptr<QuitEvent> createTyped(void) const;
-		};
-
-		/**
 		 * @brief Default constructor.
 		 */
 		explicit QuitEvent(void);

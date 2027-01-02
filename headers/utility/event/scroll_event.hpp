@@ -38,31 +38,9 @@ namespace utility::event
 	 * input path; touch and pen are delivered through PointerEvent (see
 	 * docs/ARCHITECTURE.md).
 	 */
-	class MouseWheelEvent: public Event
+	class ScrollEvent: public Event
 	{
 		public:
-		/**
-		 * @brief Factory for creating MouseWheelEvent instances.
-		 */
-		class Factory: public Event::AbstractFactory
-		{
-			public:
-			~Factory(void) override;
-
-			/**
-			 * @brief Create a MouseWheelEvent as a base Event pointer.
-			 * @return Newly created MouseWheelEvent as std::shared_ptr<Event>.
-			 */
-			std::shared_ptr<Event> create(void) const override;
-
-			/**
-			 * @brief Create a strongly-typed MouseWheelEvent.
-			 * @return Newly created MouseWheelEvent as
-			 * std::shared_ptr<MouseWheelEvent>.
-			 */
-			std::shared_ptr<MouseWheelEvent> createTyped(void) const;
-		};
-
 		private:
 		math::Vector2F _offset { 0.0f, 0.0f };	  ///< Scroll offset (x, y)
 
@@ -70,21 +48,21 @@ namespace utility::event
 		/**
 		 * @brief Default constructor.
 		 */
-		explicit MouseWheelEvent(void);
+		explicit ScrollEvent(void);
 
 		/**
 		 * @brief Default destructor.
 		 */
-		~MouseWheelEvent(void) override;
+		~ScrollEvent(void) override;
 
 		/**
 		 * @brief Set the scroll offset.
 		 * @param offset The scroll offset as a 2D vector (x, y).
 		 * Positive y typically means scroll up/away from user.
 		 * Positive x typically means scroll right.
-		 * @return Reference to this MouseWheelEvent for method chaining.
+		 * @return Reference to this ScrollEvent for method chaining.
 		 */
-		MouseWheelEvent &setOffset(const math::Vector2F &offset) noexcept;
+		ScrollEvent &setOffset(const math::Vector2F &offset) noexcept;
 
 		/**
 		 * @brief Get the scroll offset.

@@ -58,27 +58,6 @@ namespace utility::event
 		static bool isButtonValidForHand(const HandType handType,
 										 const Button button) noexcept;
 
-		/**
-		 * @brief Factory for creating HandButtonEvent instances.
-		 */
-		class Factory: public Event::AbstractFactory
-		{
-			public:
-			~Factory(void) override;
-
-			/**
-			 * @brief Create a HandButtonEvent as base Event pointer.
-			 * @return Newly created HandButtonEvent.
-			 */
-			std::shared_ptr<Event> create(void) const override;
-
-			/**
-			 * @brief Create a strongly-typed HandButtonEvent.
-			 * @return Newly created HandButtonEvent.
-			 */
-			std::shared_ptr<HandButtonEvent> createTyped(void) const;
-		};
-
 		private:
 		/** @brief Selected hand button. */
 		Button _button { Button::Unknown };

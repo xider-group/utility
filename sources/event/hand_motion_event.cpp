@@ -25,19 +25,6 @@
 namespace utility::event
 {
 
-	HandMotionEvent::Factory::~Factory(void) = default;
-
-	std::shared_ptr<Event> HandMotionEvent::Factory::create(void) const
-	{
-		return std::make_unique<HandMotionEvent>();
-	}
-
-	std::shared_ptr<HandMotionEvent>
-		HandMotionEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<HandMotionEvent>();
-	}
-
 	HandMotionEvent::HandMotionEvent(void) = default;
 
 	HandMotionEvent::~HandMotionEvent(void) = default;

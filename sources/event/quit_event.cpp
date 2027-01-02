@@ -25,18 +25,6 @@
 namespace utility::event
 {
 
-	QuitEvent::Factory::~Factory(void) = default;
-
-	std::shared_ptr<Event> QuitEvent::Factory::create(void) const
-	{
-		return std::make_unique<QuitEvent>();
-	}
-
-	std::shared_ptr<QuitEvent> QuitEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<QuitEvent>();
-	}
-
 	QuitEvent::QuitEvent(void) = default;
 
 	QuitEvent::~QuitEvent(void) = default;

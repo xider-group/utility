@@ -29,6 +29,7 @@
 #include "utility/math/vector.hpp"
 
 #include "utility/event/event.hpp"
+#include "utility/event/key_event.hpp"
 
 namespace utility::event
 {
@@ -59,34 +60,15 @@ namespace utility::event
 			X2		= 5,
 		};
 
-		/**
-		 * @brief Factory for creating MouseButtonEvent instances.
-		 */
-		class Factory: public Event::AbstractFactory
-		{
-			public:
-			~Factory(void) override;
-
-			/**
-			 * @brief Create a MouseButtonEvent as a base Event pointer.
-			 * @return Newly created MouseButtonEvent as std::shared_ptr<Event>.
-			 */
-			std::shared_ptr<Event> create(void) const override;
-
-			/**
-			 * @brief Create a strongly-typed MouseButtonEvent.
-			 * @return Newly created MouseButtonEvent as
-			 * std::shared_ptr<MouseButtonEvent>.
-			 */
-			std::shared_ptr<MouseButtonEvent> createTyped(void) const;
-		};
-
 		private:
 		MousePosition _position { 0, 0 }; /**< Current mouse position (x, y) */
 		Button _button {
 			Button::Unknown
 		}; /**< Currently active mouse button */
 		bool _pressed { false }; /**< True when the button is pressed */
+		KeyEvent::KeyModifiers _modifiers {
+			KeyEvent::KeyModifiers::Unknown
+		}; /**< Modifier keys held when the button changed. */
 
 		public:
 		/**
@@ -137,6 +119,20 @@ namespace utility::event
 		 * @return True if the button is pressed, false otherwise.
 		 */
 		bool isButtonPressed(void) const noexcept;
+
+		/**
+		 * @brief Set the modifier keys held during the button event.
+		 * @param modifiers Bitmask of KeyEvent::KeyModifiers values.
+		 * @return Reference to this MouseButtonEvent.
+		 */
+		MouseButtonEvent &
+			setModifiers(const KeyEvent::KeyModifiers modifiers) noexcept;
+
+		/**
+		 * @brief Get the modifier keys held during the button event.
+		 * @return The modifier bitmask.
+		 */
+		KeyEvent::KeyModifiers getModifiers(void) const noexcept;
 	};
 
 	/**

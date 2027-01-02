@@ -70,28 +70,6 @@ namespace utility::event
 			Pen		= 3,
 		};
 
-		/**
-		 * @brief Factory for creating PointerEvent instances.
-		 */
-		class Factory: public Event::AbstractFactory
-		{
-			public:
-			~Factory(void) override;
-
-			/**
-			 * @brief Create a PointerEvent as a base Event pointer.
-			 * @return Newly created PointerEvent as std::shared_ptr<Event>.
-			 */
-			std::shared_ptr<Event> create(void) const override;
-
-			/**
-			 * @brief Create a strongly-typed PointerEvent.
-			 * @return Newly created PointerEvent as
-			 * std::shared_ptr<PointerEvent>.
-			 */
-			std::shared_ptr<PointerEvent> createTyped(void) const;
-		};
-
 		private:
 		PointerId _pointerId { 0 };		 /**< Stable pointer identifier */
 		Phase _phase { Phase::Unknown }; /**< Current pointer phase */

@@ -35,27 +35,6 @@ namespace utility::event
 	class HandThumbStickEvent: public HandEvent
 	{
 		public:
-		/**
-		 * @brief Factory for creating HandThumbStickEvent instances.
-		 */
-		class Factory: public Event::AbstractFactory
-		{
-			public:
-			~Factory(void) override;
-
-			/**
-			 * @brief Create a HandThumbStickEvent as base Event pointer.
-			 * @return Newly created HandThumbStickEvent.
-			 */
-			std::shared_ptr<Event> create(void) const override;
-
-			/**
-			 * @brief Create a strongly-typed HandThumbStickEvent.
-			 * @return Newly created HandThumbStickEvent.
-			 */
-			std::shared_ptr<HandThumbStickEvent> createTyped(void) const;
-		};
-
 		private:
 		/** @brief X axis value in range [-1, 1]. */
 		float _x { 0.0F };

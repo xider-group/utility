@@ -1,6 +1,8 @@
 #include "event/test_event.hpp"
 
-#include "utility/event/mouse_motion_event.hpp"
+#include "utility/event/cursor_pos_event.hpp"
+#include "utility/event/event.hpp"
+#include "utility/event/key_event.hpp"
 #include "utility/event/mouse_button_event.hpp"
 #include "utility/event/quit_event.hpp"
 #include "utility/math/vector.hpp"
@@ -9,69 +11,60 @@ using namespace utility::event;
 using namespace utility::math;
 using namespace tests::utility::event;
 
-TEST_F(TestEvent, MouseMotionDefaultsFactory)
+TEST_F(TestEvent, EventMetadataDefaults)
 {
-	MouseMotionEvent event;
-	Vector2F expected { 0, 0 };
-	EXPECT_EQ(event.getPosition(), expected);
+	QuitEvent event;
+	EXPECT_EQ(event.getTimestamp(), 0u);
+	EXPECT_EQ(event.getSequence(), 0u);
+	EXPECT_EQ(event.getSourceId(), 0u);
 }
 
-TEST_F(TestEvent, MouseMotionSetAndGet)
+TEST_F(TestEvent, EventMetadataChaining)
 {
-	MouseMotionEvent event;
+	QuitEvent event;
+	Event &ref = event.setTimestamp(42).setSequence(7).setSourceId(3);
+	EXPECT_EQ(&ref, &event);
+	EXPECT_EQ(event.getTimestamp(), 42u);
+	EXPECT_EQ(event.getSequence(), 7u);
+	EXPECT_EQ(event.getSourceId(), 3u);
+}
+
+TEST_F(TestEvent, CursorPositionDelta)
+{
+	CursorPosEvent event;
 	Vector2F pos { 12.5f, 7.0f };
-	event.setPosition(pos);
+	Vector2F delta { 0.5f, -1.0f };
+	event.setPosition(pos).setDelta(delta);
 	EXPECT_EQ(event.getPosition(), pos);
+	EXPECT_EQ(event.getDelta(), delta);
 }
 
-TEST_F(TestEvent, MouseMotionFactoryCreatesTypedEvent)
+TEST_F(TestEvent, KeyActionAndModifiers)
 {
-	MouseMotionEvent::Factory factory;
-	auto event = factory.createTyped();
-	Vector2F zero { 0, 0 };
-	ASSERT_NE(event, nullptr);
-	EXPECT_EQ(event->getPosition(), zero);
+	KeyEvent event;
+	event.setScancode(KeyEvent::ScanCode::A)
+		.setKeycode(KeyEvent::KeyCode::A)
+		.setAction(KeyEvent::Action::Repeat)
+		.setModifiers(KeyEvent::KeyModifiers::Shift);
+	EXPECT_EQ(event.getScancode(), KeyEvent::ScanCode::A);
+	EXPECT_EQ(event.getKeycode(), KeyEvent::KeyCode::A);
+	EXPECT_EQ(event.getAction(), KeyEvent::Action::Repeat);
+	EXPECT_TRUE(event.getIsDownEvent());
+	EXPECT_TRUE(event.getIsRepeatEvent());
+	EXPECT_TRUE(event.isModifierSet(KeyEvent::KeyModifiers::Shift));
+	EXPECT_FALSE(event.isModifierSet(KeyEvent::KeyModifiers::Ctrl));
 }
 
-TEST_F(TestEvent, MouseMotionFactoryCreatesBaseEvent)
-{
-	MouseMotionEvent::Factory factory;
-	auto event = factory.create();
-	ASSERT_NE(event, nullptr);
-	EXPECT_NE(std::dynamic_pointer_cast<MouseMotionEvent>(event), nullptr);
-}
-
-TEST_F(TestEvent, MouseButtonDefaultsFactory)
-{
-	MouseButtonEvent event;
-	EXPECT_EQ(event.getButton(), MouseButtonEvent::Button::Unknown);
-	EXPECT_FALSE(event.isButtonPressed());
-}
-
-TEST_F(TestEvent, MouseButtonSetters)
+TEST_F(TestEvent, MouseButtonModifiers)
 {
 	MouseButtonEvent event;
 	Vector2F pos { 1.0f, 2.0f };
 	event.setButton(MouseButtonEvent::Button::Right)
 		.setPressed(true)
-		.setPosition(pos);
+		.setPosition(pos)
+		.setModifiers(KeyEvent::KeyModifiers::Alt);
 	EXPECT_EQ(event.getButton(), MouseButtonEvent::Button::Right);
 	EXPECT_TRUE(event.isButtonPressed());
 	EXPECT_EQ(event.getPosition(), pos);
-}
-
-TEST_F(TestEvent, MouseButtonFactoryCreatesTypedEvent)
-{
-	MouseButtonEvent::Factory factory;
-	auto event = factory.createTyped();
-	ASSERT_NE(event, nullptr);
-	EXPECT_EQ(event->getButton(), MouseButtonEvent::Button::Unknown);
-}
-
-TEST_F(TestEvent, QuitEventFactoryCreatesBaseEvent)
-{
-	QuitEvent::Factory factory;
-	auto event = factory.create();
-	ASSERT_NE(event, nullptr);
-	EXPECT_NE(std::dynamic_pointer_cast<QuitEvent>(event), nullptr);
+	EXPECT_EQ(event.getModifiers(), KeyEvent::KeyModifiers::Alt);
 }

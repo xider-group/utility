@@ -27,19 +27,6 @@
 namespace utility::event
 {
 
-	HandSqueezeEvent::Factory::~Factory(void) = default;
-
-	std::shared_ptr<Event> HandSqueezeEvent::Factory::create(void) const
-	{
-		return std::make_unique<HandSqueezeEvent>();
-	}
-
-	std::shared_ptr<HandSqueezeEvent>
-		HandSqueezeEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<HandSqueezeEvent>();
-	}
-
 	HandSqueezeEvent::HandSqueezeEvent(void) = default;
 
 	HandSqueezeEvent::~HandSqueezeEvent(void) = default;

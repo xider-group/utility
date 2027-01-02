@@ -35,27 +35,6 @@ namespace utility::event
 	class HandPinchEvent: public HandEvent
 	{
 		public:
-		/**
-		 * @brief Factory for creating HandPinchEvent instances.
-		 */
-		class Factory: public Event::AbstractFactory
-		{
-			public:
-			~Factory(void) override;
-
-			/**
-			 * @brief Create a HandPinchEvent as base Event pointer.
-			 * @return Newly created HandPinchEvent.
-			 */
-			std::shared_ptr<Event> create(void) const override;
-
-			/**
-			 * @brief Create a strongly-typed HandPinchEvent.
-			 * @return Newly created HandPinchEvent.
-			 */
-			std::shared_ptr<HandPinchEvent> createTyped(void) const;
-		};
-
 		public:
 		/**
 		 * @brief Default constructor.
