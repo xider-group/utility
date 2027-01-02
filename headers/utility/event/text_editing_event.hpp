@@ -42,28 +42,6 @@ namespace utility::event
 
 		public:
 		/**
-		 * @brief Factory for creating TextEditingEvent instances.
-		 */
-		class Factory: public Event::AbstractFactory
-		{
-			public:
-			~Factory(void) override;
-
-			/**
-			 * @brief Create a TextEditingEvent as a base Event pointer.
-			 * @return Newly created TextEditingEvent as std::shared_ptr<Event>.
-			 */
-			std::shared_ptr<Event> create(void) const override;
-
-			/**
-			 * @brief Create a strongly-typed TextEditingEvent.
-			 * @return Newly created TextEditingEvent as
-			 * std::shared_ptr<TextEditingEvent>.
-			 */
-			std::shared_ptr<TextEditingEvent> createTyped(void) const;
-		};
-
-		/**
 		 * @brief Default constructor.
 		 */
 		explicit TextEditingEvent(void);

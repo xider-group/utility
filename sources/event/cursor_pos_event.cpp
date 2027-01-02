@@ -20,46 +20,45 @@
  SOFTWARE.
  */
 
-#include "utility/event/mouse_motion_event.hpp"
+#include "utility/event/cursor_pos_event.hpp"
 
 namespace utility::event
 {
 
-	MouseMotionEvent::Factory::~Factory(void) = default;
+	CursorPosEvent::CursorPosEvent(void) = default;
 
-	std::shared_ptr<Event> MouseMotionEvent::Factory::create(void) const
-	{
-		return std::make_unique<MouseMotionEvent>();
-	}
+	CursorPosEvent::~CursorPosEvent(void) = default;
 
-	std::shared_ptr<MouseMotionEvent>
-		MouseMotionEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<MouseMotionEvent>();
-	}
-
-	MouseMotionEvent::MouseMotionEvent(void) = default;
-
-	MouseMotionEvent::~MouseMotionEvent(void) = default;
-
-	MouseMotionEvent &
-		MouseMotionEvent::setPosition(const MousePosition &position) noexcept
+	CursorPosEvent &
+		CursorPosEvent::setPosition(const MousePosition &position) noexcept
 	{
 		_position = position;
 		return *this;
 	}
 
-	MouseMotionEvent::MousePosition
-		MouseMotionEvent::getPosition(void) const noexcept
+	CursorPosEvent::MousePosition
+		CursorPosEvent::getPosition(void) const noexcept
 	{
 		return _position;
 	}
 
-	std::ostream &operator<<(std::ostream &stream,
-							 const MouseMotionEvent &mouseMotionEvent)
+	CursorPosEvent &
+		CursorPosEvent::setDelta(const MousePosition &delta) noexcept
 	{
-		stream << "MouseMotionEvent(position: "
-			   << mouseMotionEvent.getPosition() << " )";
+		_delta = delta;
+		return *this;
+	}
+
+	CursorPosEvent::MousePosition CursorPosEvent::getDelta(void) const noexcept
+	{
+		return _delta;
+	}
+
+	std::ostream &operator<<(std::ostream &stream,
+							 const CursorPosEvent &mouseMotionEvent)
+	{
+		stream << "CursorPosEvent(position: " << mouseMotionEvent.getPosition()
+			   << " )";
 		return stream;
 	}
 }	 // namespace utility::event

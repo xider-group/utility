@@ -25,19 +25,6 @@
 namespace utility::event
 {
 
-	TextEditingEvent::Factory::~Factory(void) = default;
-
-	std::shared_ptr<Event> TextEditingEvent::Factory::create(void) const
-	{
-		return std::make_unique<TextEditingEvent>();
-	}
-
-	std::shared_ptr<TextEditingEvent>
-		TextEditingEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<TextEditingEvent>();
-	}
-
 	TextEditingEvent::TextEditingEvent(void) = default;
 
 	TextEditingEvent::~TextEditingEvent(void) = default;

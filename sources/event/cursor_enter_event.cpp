@@ -29,23 +29,6 @@ namespace utility::event
 	// Factory methods //
 	////////////////
 
-	CursorEnterEvent::Factory::~Factory(void) = default;
-
-	std::shared_ptr<Event> CursorEnterEvent::Factory::create(void) const
-	{
-		return std::make_unique<CursorEnterEvent>();
-	}
-
-	std::shared_ptr<CursorEnterEvent>
-		CursorEnterEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<CursorEnterEvent>();
-	}
-
-	/////////////////////
-	// Public methods //
-	///////////////////
-
 	CursorEnterEvent::CursorEnterEvent(void) = default;
 
 	CursorEnterEvent::~CursorEnterEvent(void) = default;

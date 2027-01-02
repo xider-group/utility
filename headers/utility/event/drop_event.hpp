@@ -38,31 +38,9 @@ namespace utility::event
 	 * This event is triggered when the user drops files on the window,
 	 * typically from the file system or another application.
 	 */
-	class FileDropEvent: public Event
+	class DropEvent: public Event
 	{
 		public:
-		/**
-		 * @brief Factory for creating FileDropEvent instances.
-		 */
-		class Factory: public Event::AbstractFactory
-		{
-			public:
-			~Factory(void) override;
-
-			/**
-			 * @brief Create a FileDropEvent as a base Event pointer.
-			 * @return Newly created FileDropEvent as std::shared_ptr<Event>.
-			 */
-			std::shared_ptr<Event> create(void) const override;
-
-			/**
-			 * @brief Create a strongly-typed FileDropEvent.
-			 * @return Newly created FileDropEvent as
-			 * std::shared_ptr<FileDropEvent>.
-			 */
-			std::shared_ptr<FileDropEvent> createTyped(void) const;
-		};
-
 		private:
 		std::vector<std::string> _paths {}; /**< Paths of dropped files/dirs */
 
@@ -70,19 +48,19 @@ namespace utility::event
 		/**
 		 * @brief Default constructor.
 		 */
-		explicit FileDropEvent(void);
+		explicit DropEvent(void);
 
 		/**
 		 * @brief Default destructor.
 		 */
-		~FileDropEvent(void) override;
+		~DropEvent(void) override;
 
 		/**
 		 * @brief Set the paths of dropped files/directories.
 		 * @param paths The UTF-8 encoded paths of dropped items.
-		 * @return Reference to this FileDropEvent for method chaining.
+		 * @return Reference to this DropEvent for method chaining.
 		 */
-		FileDropEvent &setPaths(const std::vector<std::string> &paths);
+		DropEvent &setPaths(const std::vector<std::string> &paths);
 
 		/**
 		 * @brief Get the paths of dropped files/directories.

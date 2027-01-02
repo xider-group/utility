@@ -25,19 +25,6 @@
 namespace utility::event
 {
 
-	HandThumbRestEvent::Factory::~Factory(void) = default;
-
-	std::shared_ptr<Event> HandThumbRestEvent::Factory::create(void) const
-	{
-		return std::make_unique<HandThumbRestEvent>();
-	}
-
-	std::shared_ptr<HandThumbRestEvent>
-		HandThumbRestEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<HandThumbRestEvent>();
-	}
-
 	HandThumbRestEvent::HandThumbRestEvent(void) = default;
 
 	HandThumbRestEvent::~HandThumbRestEvent(void) = default;

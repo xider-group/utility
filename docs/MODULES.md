@@ -109,7 +109,7 @@ Rendering-friendly data types.
 
 Event models for input and XR interactions.
 
-- Types: `Event`, `MouseMotionEvent`, `MouseButtonEvent`, `PointerEvent`,
+- Types: `Event`, `CursorPosEvent`, `MouseButtonEvent`, `PointerEvent`,
   keyboard and text input events, `KeyboardInsetEvent` (occluded keyboard
   height in surface pixels), `TextInputRequest` (the soft-keyboard snapshot
   passed to `Engine::requestTextInput()`, including the caret rectangle), and

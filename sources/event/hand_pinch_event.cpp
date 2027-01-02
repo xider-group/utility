@@ -25,19 +25,6 @@
 namespace utility::event
 {
 
-	HandPinchEvent::Factory::~Factory(void) = default;
-
-	std::shared_ptr<Event> HandPinchEvent::Factory::create(void) const
-	{
-		return std::make_unique<HandPinchEvent>();
-	}
-
-	std::shared_ptr<HandPinchEvent>
-		HandPinchEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<HandPinchEvent>();
-	}
-
 	HandPinchEvent::HandPinchEvent(void) = default;
 
 	HandPinchEvent::~HandPinchEvent(void) = default;

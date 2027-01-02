@@ -25,19 +25,6 @@
 namespace utility::event
 {
 
-	MouseButtonEvent::Factory::~Factory(void) = default;
-
-	std::shared_ptr<Event> MouseButtonEvent::Factory::create(void) const
-	{
-		return std::make_unique<MouseButtonEvent>();
-	}
-
-	std::shared_ptr<MouseButtonEvent>
-		MouseButtonEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<MouseButtonEvent>();
-	}
-
 	MouseButtonEvent::MouseButtonEvent(void) = default;
 
 	MouseButtonEvent::~MouseButtonEvent(void) = default;
@@ -75,6 +62,18 @@ namespace utility::event
 	bool MouseButtonEvent::isButtonPressed(void) const noexcept
 	{
 		return _pressed;
+	}
+
+	MouseButtonEvent &MouseButtonEvent::setModifiers(
+		const KeyEvent::KeyModifiers modifiers) noexcept
+	{
+		_modifiers = modifiers;
+		return *this;
+	}
+
+	KeyEvent::KeyModifiers MouseButtonEvent::getModifiers(void) const noexcept
+	{
+		return _modifiers;
 	}
 
 	std::ostream &operator<<(std::ostream &stream,

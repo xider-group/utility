@@ -36,7 +36,7 @@ namespace utility::event
 	 *
 	 * Represents keyboard events, including key codes and modifier states.
 	 */
-	class KeyboardEvent: public Event
+	class KeyEvent: public Event
 	{
 		public:
 		/**
@@ -485,6 +485,15 @@ namespace utility::event
 		};
 
 		/**
+		 * @brief Key action reported by the keyboard.
+		 */
+		enum class Action : std::uint8_t {
+			Press	= 0, /**< The key was pressed. */
+			Repeat	= 1, /**< The key is held and repeated. */
+			Release = 2, /**< The key was released. */
+		};
+
+		/**
 		 * @brief Key modifier flags.
 		 *
 		 * Key modifiers represent the state of modifier keys (like Shift, Ctrl,
@@ -515,47 +524,24 @@ namespace utility::event
 			Gui	  = LeftGUI | RightGUI		/**< Any GUI key is down. */
 		};
 
-		/**
-		 * @brief Factory for creating KeyboardEvent instances.
-		 */
-		class Factory: public Event::AbstractFactory
-		{
-			public:
-			~Factory(void) override;
-
-			/**
-			 * @brief Create a KeyboardEvent as a base Event pointer.
-			 * @return Newly created KeyboardEvent as std::shared_ptr<Event>.
-			 */
-			std::shared_ptr<Event> create(void) const override;
-
-			/**
-			 * @brief Create a strongly-typed KeyboardEvent.
-			 * @return Newly created KeyboardEvent as
-			 * std::shared_ptr<KeyboardEvent>.
-			 */
-			std::shared_ptr<KeyboardEvent> createTyped(void) const;
-		};
-
 		private:
 		ScanCode _scancode { ScanCode::Unknown };
 		KeyCode _keycode { KeyCode::Unknown };
 		std::bitset<sizeof(KeyModifiers) * 8> _modifiers {
 			static_cast<std::size_t>(KeyModifiers::Unknown)
 		};
-		bool isDownEvent { true };
-		bool isRepeatEvent { false };
+		Action _action { Action::Press };
 
 		public:
 		/**
 		 * @brief Default constructor.
 		 */
-		explicit KeyboardEvent(void);
+		explicit KeyEvent(void);
 
 		/**
 		 * @brief Default destructor.
 		 */
-		~KeyboardEvent(void) override;
+		~KeyEvent(void) override;
 
 		/**
 		 * @brief Get the keyboard scancode.
@@ -567,16 +553,16 @@ namespace utility::event
 		/**
 		 * @brief Set the keyboard scancode.
 		 * @param scancode The keyboard scancode to set.
-		 * @return Reference to this KeyboardEvent for method chaining.
+		 * @return Reference to this KeyEvent for method chaining.
 		 */
-		KeyboardEvent &setScancode(const ScanCode scancode) noexcept;
+		KeyEvent &setScancode(const ScanCode scancode) noexcept;
 
 		/**
 		 * @brief Set the virtual key code.
 		 * @param keycode The virtual key code to set.
-		 * @return Reference to this KeyboardEvent for method chaining.
+		 * @return Reference to this KeyEvent for method chaining.
 		 */
-		KeyboardEvent &setKeycode(const KeyCode keycode) noexcept;
+		KeyEvent &setKeycode(const KeyCode keycode) noexcept;
 
 		/**
 		 * @brief Get the virtual key code.
@@ -587,9 +573,9 @@ namespace utility::event
 		/**
 		 * @brief Set the key modifiers.
 		 * @param modifiers The key modifiers to set.
-		 * @return Reference to this KeyboardEvent for method chaining.
+		 * @return Reference to this KeyEvent for method chaining.
 		 */
-		KeyboardEvent &setModifiers(const KeyModifiers modifiers) noexcept;
+		KeyEvent &setModifiers(const KeyModifiers modifiers) noexcept;
 
 		/**
 		 * @brief Check if a specific key modifier is set.
@@ -601,9 +587,9 @@ namespace utility::event
 		/**
 		 * @brief Set whether the event is a key down event.
 		 * @param isDown True if the event is a key down event, false otherwise.
-		 * @return Reference to this KeyboardEvent for method chaining.
+		 * @return Reference to this KeyEvent for method chaining.
 		 */
-		KeyboardEvent &setIsDownEvent(const bool isDown) noexcept;
+		KeyEvent &setIsDownEvent(const bool isDown) noexcept;
 
 		/**
 		 * @brief Check if the event is a key down event.
@@ -615,15 +601,28 @@ namespace utility::event
 		 * @brief Set whether the event is a key repeat event.
 		 * @param isRepeat True if the event is a key repeat event, false
 		 * otherwise.
-		 * @return Reference to this KeyboardEvent for method chaining.
+		 * @return Reference to this KeyEvent for method chaining.
 		 */
-		KeyboardEvent &setIsRepeatEvent(const bool isRepeat) noexcept;
+		KeyEvent &setIsRepeatEvent(const bool isRepeat) noexcept;
 
 		/**
 		 * @brief Check if the event is a key repeat event.
 		 * @return True if the event is a key repeat event, false otherwise.
 		 */
 		bool getIsRepeatEvent(void) const noexcept;
+
+		/**
+		 * @brief Set the key action.
+		 * @param action Press, repeat or release.
+		 * @return Reference to this KeyEvent.
+		 */
+		KeyEvent &setAction(const Action action) noexcept;
+
+		/**
+		 * @brief Get the key action.
+		 * @return The key action.
+		 */
+		Action getAction(void) const noexcept;
 	};
 
 }	 // namespace utility::event

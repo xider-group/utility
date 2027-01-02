@@ -25,19 +25,6 @@
 namespace utility::event
 {
 
-	TextInputEvent::Factory::~Factory(void) = default;
-
-	std::shared_ptr<Event> TextInputEvent::Factory::create(void) const
-	{
-		return std::make_unique<TextInputEvent>();
-	}
-
-	std::shared_ptr<TextInputEvent>
-		TextInputEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<TextInputEvent>();
-	}
-
 	TextInputEvent::TextInputEvent(void) = default;
 
 	TextInputEvent::~TextInputEvent(void) = default;

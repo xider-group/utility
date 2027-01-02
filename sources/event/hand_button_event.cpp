@@ -40,19 +40,6 @@ namespace utility::event
 		}
 	}
 
-	HandButtonEvent::Factory::~Factory(void) = default;
-
-	std::shared_ptr<Event> HandButtonEvent::Factory::create(void) const
-	{
-		return std::make_unique<HandButtonEvent>();
-	}
-
-	std::shared_ptr<HandButtonEvent>
-		HandButtonEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<HandButtonEvent>();
-	}
-
 	HandButtonEvent::HandButtonEvent(void) = default;
 
 	HandButtonEvent::~HandButtonEvent(void) = default;

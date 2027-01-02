@@ -41,11 +41,11 @@
 #include <utility/engine.hpp>
 #include <utility/event/cursor_enter_event.hpp>
 #include <utility/event/event.hpp>
-#include <utility/event/keyboard_event.hpp>
+#include <utility/event/key_event.hpp>
 #include <utility/event/keyboard_inset_event.hpp>
 #include <utility/event/mouse_button_event.hpp>
-#include <utility/event/mouse_motion_event.hpp>
-#include <utility/event/mouse_wheel_event.hpp>
+#include <utility/event/cursor_pos_event.hpp>
+#include <utility/event/scroll_event.hpp>
 #include <utility/event/pointer_event.hpp>
 #include <utility/event/quit_event.hpp>
 #include <utility/event/text_editing_event.hpp>
@@ -474,17 +474,6 @@ namespace utility::testing
 			inset.setInset(-10.0f);
 			EXPECT_FLOAT_EQ(inset.getInset(), 0.0f);
 
-			utility::event::KeyboardInsetEvent::Factory factory;
-			auto base = factory.create();
-			ASSERT_NE(base, nullptr);
-			EXPECT_NE(
-				std::dynamic_pointer_cast<utility::event::KeyboardInsetEvent>(
-					base),
-				nullptr);
-			auto typed = factory.createTyped();
-			ASSERT_NE(typed, nullptr);
-			EXPECT_FLOAT_EQ(typed->getInset(), 0.0f);
-
 			EXPECT_FLOAT_EQ(engine.getKeyboardInset(), 0.0f);
 		}
 
@@ -550,7 +539,7 @@ namespace utility::testing
 			const size_t presentBefore = engine.getPresentSubmissionCount();
 
 			engine.queueEvent(
-				std::make_shared<utility::event::MouseMotionEvent>());
+				std::make_shared<utility::event::CursorPosEvent>());
 			EXPECT_NO_THROW(engine.pollEvents());
 			EXPECT_NO_THROW(engine.clear());
 			EXPECT_NO_THROW(engine.update());
@@ -600,7 +589,7 @@ namespace utility::testing
 				});
 			pollEngine.setScissor(rectA);
 			pollEngine.queueEvent(
-				std::make_shared<utility::event::MouseMotionEvent>());
+				std::make_shared<utility::event::CursorPosEvent>());
 			pollEngine.injectErrorOnNextPollEvents(
 				utility::EngineError::RuntimeLost);
 			EXPECT_NO_THROW(pollEngine.pollEvents());
@@ -984,7 +973,7 @@ namespace utility::testing
 					moved.push_back(std::move(event));
 					EXPECT_EQ(event, nullptr);
 				});
-			auto first	= std::make_shared<utility::event::MouseMotionEvent>();
+			auto first	= std::make_shared<utility::event::CursorPosEvent>();
 			auto second = std::make_shared<utility::event::TextInputEvent>();
 			second->setText("hello");
 			engine.queueEvent(first);
@@ -1016,7 +1005,7 @@ namespace utility::testing
 					++secondCallbackCount;
 				});
 			single.queueEvent(
-				std::make_shared<utility::event::MouseMotionEvent>());
+				std::make_shared<utility::event::CursorPosEvent>());
 			single.pollEvents();
 			EXPECT_EQ(firstCallbackCount, 0u);
 			EXPECT_EQ(secondCallbackCount, 1u);
@@ -1024,7 +1013,7 @@ namespace utility::testing
 			// E3: empty callback discards; setting it later does not replay.
 			RecordingEngine empty;
 			empty.queueEvent(
-				std::make_shared<utility::event::MouseMotionEvent>());
+				std::make_shared<utility::event::CursorPosEvent>());
 			EXPECT_NO_THROW(empty.pollEvents());
 			EXPECT_EQ(empty.getQueuedEventCount(), 0u);
 			size_t lateCallbackCount = 0;
@@ -1044,7 +1033,7 @@ namespace utility::testing
 				});
 			cleared.setEventCallback(utility::Engine::Handler {});
 			cleared.queueEvent(
-				std::make_shared<utility::event::MouseMotionEvent>());
+				std::make_shared<utility::event::CursorPosEvent>());
 			EXPECT_NO_THROW(cleared.pollEvents());
 			EXPECT_EQ(clearedCallbackCount, 0u);
 
@@ -1059,7 +1048,7 @@ namespace utility::testing
 				});
 			synthetic.setSynthesizeQuitOnPoll(true);
 			auto platformMotion =
-				std::make_shared<utility::event::MouseMotionEvent>();
+				std::make_shared<utility::event::CursorPosEvent>();
 			auto platformText =
 				std::make_shared<utility::event::TextInputEvent>();
 			synthetic.queueEvent(platformMotion);
@@ -1080,8 +1069,7 @@ namespace utility::testing
 			// E5/E6: utility-defined input events are never withheld and
 			// delivery is independent of the capture flag.
 			std::vector<std::shared_ptr<utility::event::Event>> inputEvents;
-			inputEvents.push_back(
-				std::make_shared<utility::event::KeyboardEvent>());
+			inputEvents.push_back(std::make_shared<utility::event::KeyEvent>());
 			inputEvents.push_back(
 				std::make_shared<utility::event::TextInputEvent>());
 			inputEvents.push_back(
@@ -1089,11 +1077,11 @@ namespace utility::testing
 			inputEvents.push_back(
 				std::make_shared<utility::event::PointerEvent>());
 			inputEvents.push_back(
-				std::make_shared<utility::event::MouseMotionEvent>());
+				std::make_shared<utility::event::CursorPosEvent>());
 			inputEvents.push_back(
 				std::make_shared<utility::event::MouseButtonEvent>());
 			inputEvents.push_back(
-				std::make_shared<utility::event::MouseWheelEvent>());
+				std::make_shared<utility::event::ScrollEvent>());
 
 			RecordingEngine delivery;
 			delivery.setShouldCaptureViewportInput(false);
@@ -1124,9 +1112,9 @@ namespace utility::testing
 					throw HandlerBoom {};
 				});
 			exceptional.queueEvent(
-				std::make_shared<utility::event::MouseMotionEvent>());
+				std::make_shared<utility::event::CursorPosEvent>());
 			exceptional.queueEvent(
-				std::make_shared<utility::event::MouseMotionEvent>());
+				std::make_shared<utility::event::CursorPosEvent>());
 			EXPECT_THROW(exceptional.pollEvents(), HandlerBoom);
 			EXPECT_EQ(throwingCalls, 1u);
 			EXPECT_FALSE(exceptional.isPollingEvents());
@@ -1138,7 +1126,7 @@ namespace utility::testing
 					++recoveredCalls;
 				});
 			exceptional.queueEvent(
-				std::make_shared<utility::event::MouseMotionEvent>());
+				std::make_shared<utility::event::CursorPosEvent>());
 			EXPECT_NO_THROW(exceptional.pollEvents());
 			EXPECT_EQ(recoveredCalls, 1u);
 			EXPECT_NO_THROW(exceptional.clear());
@@ -1166,7 +1154,7 @@ namespace utility::testing
 			// While false, pollEvents/update consume nothing for camera; the
 			// events are still delivered (I2, E6).
 			engine.queueEvent(
-				std::make_shared<utility::event::MouseMotionEvent>());
+				std::make_shared<utility::event::CursorPosEvent>());
 			base.pollEvents();
 			base.update();
 			EXPECT_EQ(delivered, 1u);
@@ -1177,7 +1165,7 @@ namespace utility::testing
 			base.update();
 			EXPECT_EQ(engine.getCameraEventsConsumed(), 0u);
 			engine.queueEvent(
-				std::make_shared<utility::event::MouseMotionEvent>());
+				std::make_shared<utility::event::CursorPosEvent>());
 			base.pollEvents();
 			base.update();
 			EXPECT_EQ(engine.getCameraEventsConsumed(), 1u);
@@ -1195,7 +1183,7 @@ namespace utility::testing
 					}
 				});
 			toggled.queueEvent(
-				std::make_shared<utility::event::MouseMotionEvent>());
+				std::make_shared<utility::event::CursorPosEvent>());
 			toggled.pollEvents();
 			EXPECT_EQ(toggled.getCameraEventsBuffered(), 1u);
 			toggled.update();
@@ -1206,7 +1194,7 @@ namespace utility::testing
 
 			toggled.setShouldCaptureViewportInput(true);
 			toggled.queueEvent(
-				std::make_shared<utility::event::MouseMotionEvent>());
+				std::make_shared<utility::event::CursorPosEvent>());
 			toggled.pollEvents();
 			toggled.update();
 			EXPECT_EQ(toggled.getCameraEventsConsumed(), 1u);
@@ -1283,7 +1271,7 @@ namespace utility::testing
 					handlerDelta = engine.getDeltaTime();
 				});
 			engine.queueEvent(
-				std::make_shared<utility::event::MouseMotionEvent>());
+				std::make_shared<utility::event::CursorPosEvent>());
 			engine.pollEvents();
 			EXPECT_FLOAT_EQ(handlerDelta, 0.0f);
 			engine.clear();
@@ -1303,7 +1291,7 @@ namespace utility::testing
 					firstFrameHandlerDelta = clock.getDeltaTime();
 				});
 			clock.queueEvent(
-				std::make_shared<utility::event::MouseMotionEvent>());
+				std::make_shared<utility::event::CursorPosEvent>());
 			clock.pollEvents();
 			EXPECT_FLOAT_EQ(firstFrameHandlerDelta, 0.0f);
 			clock.clear();
@@ -1319,7 +1307,7 @@ namespace utility::testing
 					secondFrameHandlerDelta = clock.getDeltaTime();
 				});
 			clock.queueEvent(
-				std::make_shared<utility::event::MouseMotionEvent>());
+				std::make_shared<utility::event::CursorPosEvent>());
 			clock.pollEvents();
 			EXPECT_FLOAT_EQ(secondFrameHandlerDelta, afterFirstUpdate);
 			EXPECT_GT(secondFrameHandlerDelta, 0.0f);
@@ -1420,7 +1408,7 @@ namespace utility::testing
 					available.requestTextInput(fromHandler);
 				});
 			available.queueEvent(
-				std::make_shared<utility::event::MouseMotionEvent>());
+				std::make_shared<utility::event::CursorPosEvent>());
 			available.pollEvents();
 			active = available.getActiveTextInputRequest();
 			ASSERT_TRUE(active.has_value());
@@ -1500,7 +1488,7 @@ namespace utility::testing
 				});
 
 			engine.queueEvent(
-				std::make_shared<utility::event::MouseMotionEvent>());
+				std::make_shared<utility::event::CursorPosEvent>());
 			EXPECT_NO_THROW(engine.pollEvents());
 			EXPECT_TRUE(handlerRan);
 			EXPECT_TRUE(handlerInsidePoll);

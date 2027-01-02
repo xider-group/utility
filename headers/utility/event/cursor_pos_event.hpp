@@ -39,68 +39,60 @@ namespace utility::event
 	 * path; touch and pen are delivered through PointerEvent (see
 	 * docs/ARCHITECTURE.md).
 	 */
-	class MouseMotionEvent: public Event
+	class CursorPosEvent: public Event
 	{
 		public:
 		using MousePosition = math::Vector2F; /**< 2D mouse position type */
 
-		/**
-		 * @brief Factory for creating MouseMotionEvent instances.
-		 */
-		class Factory: public Event::AbstractFactory
-		{
-			public:
-			~Factory(void) override;
-
-			/**
-			 * @brief Create a MouseMotionEvent as a base Event pointer.
-			 * @return Newly created MouseMotionEvent as std::shared_ptr<Event>.
-			 */
-			std::shared_ptr<Event> create(void) const override;
-
-			/**
-			 * @brief Create a strongly-typed MouseMotionEvent.
-			 * @return Newly created MouseMotionEvent as
-			 * std::shared_ptr<MouseMotionEvent>.
-			 */
-			std::shared_ptr<MouseMotionEvent> createTyped(void) const;
-		};
-
 		private:
 		MousePosition _position { 0, 0 };
+		MousePosition _delta { 0, 0 };
 
 		public:
 		/**
 		 * @brief Default constructor.
 		 */
-		explicit MouseMotionEvent(void);
+		explicit CursorPosEvent(void);
 
 		/**
 		 * @brief Default destructor.
 		 */
-		~MouseMotionEvent(void) override;
+		~CursorPosEvent(void) override;
 
 		/**
 		 * @brief Set the current mouse position.
 		 * @param position The mouse position as a 2D vector (x, y).
-		 * @return Reference to this MouseMotionEvent for method chaining.
+		 * @return Reference to this CursorPosEvent for method chaining.
 		 */
-		MouseMotionEvent &setPosition(const MousePosition &position) noexcept;
+		CursorPosEvent &setPosition(const MousePosition &position) noexcept;
 
 		/**
 		 * @brief Get the current mouse position.
 		 * @return The mouse position as a 2D vector (x, y).
 		 */
 		MousePosition getPosition(void) const noexcept;
+
+		/**
+		 * @brief Set the cursor movement since the previous position event.
+		 * @param delta Cursor delta in the same units as the position.
+		 * @return Reference to this CursorPosEvent.
+		 */
+		CursorPosEvent &setDelta(const MousePosition &delta) noexcept;
+
+		/**
+		 * @brief Get the cursor movement since the previous position event.
+		 * @return The cursor delta.
+		 */
+		MousePosition getDelta(void) const noexcept;
 	};
 
 	/**
-	 * @brief Stream insertion operator for MouseMotionEvent.
+	 * @brief Stream insertion operator for CursorPosEvent.
 	 * @param stream The output stream.
-	 * @param mouseMotionEvent The MouseMotionEvent to output.
+	 * @param mouseMotionEvent The CursorPosEvent to output.
 	 * @return Reference to the output stream.
 	 */
 	std::ostream &operator<<(std::ostream &stream,
-							 const MouseMotionEvent &mouseMotionEvent);
+							 const CursorPosEvent &mouseMotionEvent);
 
 }	 // namespace utility::event

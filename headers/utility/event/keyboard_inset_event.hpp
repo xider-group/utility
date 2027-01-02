@@ -43,29 +43,6 @@ namespace utility::event
 
 		public:
 		/**
-		 * @brief Factory for creating KeyboardInsetEvent instances.
-		 */
-		class Factory: public Event::AbstractFactory
-		{
-			public:
-			~Factory(void) override;
-
-			/**
-			 * @brief Create a KeyboardInsetEvent as a base Event pointer.
-			 * @return Newly created KeyboardInsetEvent as
-			 * std::shared_ptr<Event>.
-			 */
-			std::shared_ptr<Event> create(void) const override;
-
-			/**
-			 * @brief Create a strongly-typed KeyboardInsetEvent.
-			 * @return Newly created KeyboardInsetEvent as
-			 * std::shared_ptr<KeyboardInsetEvent>.
-			 */
-			std::shared_ptr<KeyboardInsetEvent> createTyped(void) const;
-		};
-
-		/**
 		 * @brief Default constructor.
 		 */
 		explicit KeyboardInsetEvent(void);

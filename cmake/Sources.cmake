@@ -10,7 +10,7 @@ set(UTILITY_SOURCES
     sources/engine.cpp
     sources/event/cursor_enter_event.cpp
     sources/event/event.cpp
-    sources/event/file_drop_event.cpp
+    sources/event/drop_event.cpp
     sources/event/hand_button_event.cpp
     sources/event/hand_event.cpp
     sources/event/hand_haptic_event.cpp
@@ -23,11 +23,11 @@ set(UTILITY_SOURCES
     sources/event/hand_thumb_rest_event.cpp
     sources/event/hand_thumb_stick_event.cpp
     sources/event/hand_trigger_event.cpp
-    sources/event/keyboard_event.cpp
+    sources/event/key_event.cpp
     sources/event/keyboard_inset_event.cpp
     sources/event/mouse_button_event.cpp
-    sources/event/mouse_motion_event.cpp
-    sources/event/mouse_wheel_event.cpp
+    sources/event/cursor_pos_event.cpp
+    sources/event/scroll_event.cpp
     sources/event/palm_event.cpp
     sources/event/pointer_event.cpp
     sources/event/quit_event.cpp
@@ -84,7 +84,6 @@ set(UTILITY_SOURCES
 
 set(UTILITY_TEST_SOURCES
     sources/event/test_event.cpp
-    sources/event/test_event_dispatcher.cpp
     sources/event/test_event_values.cpp
     sources/graphic/test_code_points.cpp
     sources/graphic/test_color.cpp

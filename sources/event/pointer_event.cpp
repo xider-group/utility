@@ -25,18 +25,6 @@
 namespace utility::event
 {
 
-	PointerEvent::Factory::~Factory(void) = default;
-
-	std::shared_ptr<Event> PointerEvent::Factory::create(void) const
-	{
-		return std::make_unique<PointerEvent>();
-	}
-
-	std::shared_ptr<PointerEvent> PointerEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<PointerEvent>();
-	}
-
 	PointerEvent::PointerEvent(void) = default;
 
 	PointerEvent::~PointerEvent(void) = default;

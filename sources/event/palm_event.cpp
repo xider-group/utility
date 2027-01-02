@@ -25,18 +25,6 @@
 namespace utility::event
 {
 
-	PalmEvent::Factory::~Factory(void) = default;
-
-	std::shared_ptr<Event> PalmEvent::Factory::create(void) const
-	{
-		return std::make_unique<PalmEvent>();
-	}
-
-	std::shared_ptr<PalmEvent> PalmEvent::Factory::createTyped(void) const
-	{
-		return std::make_unique<PalmEvent>();
-	}
-
 	PalmEvent::PalmEvent(void) = default;
 
 	PalmEvent::~PalmEvent(void) = default;

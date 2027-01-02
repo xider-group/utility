@@ -37,27 +37,6 @@ namespace utility::event
 	class HandSqueezeEvent: public HandEvent
 	{
 		public:
-		/**
-		 * @brief Factory for creating HandSqueezeEvent instances.
-		 */
-		class Factory: public Event::AbstractFactory
-		{
-			public:
-			~Factory(void) override;
-
-			/**
-			 * @brief Create a HandSqueezeEvent as base Event pointer.
-			 * @return Newly created HandSqueezeEvent.
-			 */
-			std::shared_ptr<Event> create(void) const override;
-
-			/**
-			 * @brief Create a strongly-typed HandSqueezeEvent.
-			 * @return Newly created HandSqueezeEvent.
-			 */
-			std::shared_ptr<HandSqueezeEvent> createTyped(void) const;
-		};
-
 		private:
 		/** @brief Squeeze value in range [0, 1]. */
 		float _value { 0.0F };
