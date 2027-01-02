@@ -415,9 +415,9 @@ namespace utility::graphic
 
 					placement.codePointIndex = i;
 					placement.position		 = math::Vector2F {
-						static_cast<float>(penX + metricsForPoint.bearingX),
-						static_cast<float>(line.baseline
-										   + metricsForPoint.bearingY)
+						  static_cast<float>(penX + metricsForPoint.bearingX),
+						  static_cast<float>(line.baseline
+												 + metricsForPoint.bearingY)
 					};
 					placement.size = math::Vector2F {
 						static_cast<float>(metricsForPoint.width),
