@@ -50,6 +50,9 @@ jobs:
           -DBUILD_TESTING=ON
           -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
+      # Public testing headers include GoogleTest, which is not part of the
+      # library's own include paths. Supply it so standalone header analysis
+      # does not fail with a missing gtest/gtest.h diagnostic.
       - name: Run clang-tidy on headers and sources
         run: >
           find ${{ github.workspace }}/headers ${{ github.workspace }}/sources
@@ -57,6 +60,7 @@ jobs:
           | xargs clang-tidy
           -p ${{ github.workspace }}/build
           --quiet
+          --extra-arg=-I${{ github.workspace }}/third_party/googletest/googletest/include
 
   coverage:
     runs-on: ubuntu-latest
